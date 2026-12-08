@@ -1,0 +1,322 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #13151B;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(216, 226, 220, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 80% 25%, rgba(255, 243, 176, 0.05) 0%, transparent 40%);
+  color: #F4F4F6;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+/* Navbar */
+.navbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 14px 36px;
+  background-color: rgba(24, 27, 35, 0.85);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.back-link {
+  text-decoration: none;
+  color: #D8E2DC;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 50px;
+  background: rgba(216, 226, 220, 0.08);
+  border: 1px solid rgba(216, 226, 220, 0.2);
+  transition: all 0.2s ease;
+}
+
+.back-link:hover {
+  background: rgba(216, 226, 220, 0.18);
+}
+
+.brand-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg, #D8E2DC, #FFF3B0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.nav-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+#logout-btn {
+  padding: 7px 18px;
+  border: 1px solid rgba(253, 226, 228, 0.35);
+  border-radius: 50px;
+  background: rgba(253, 226, 228, 0.06);
+  color: #FDE2E4;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#logout-btn:hover {
+  background-color: #FDE2E4;
+  color: #13151B;
+}
+
+/* Main Profile Layout */
+.profile-container {
+  max-width: 720px;
+  margin: 32px auto;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Hero Identity Card */
+.profile-hero {
+  background: linear-gradient(145deg, #20232E, #191B24);
+  padding: 28px 32px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 243, 176, 0.18);
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  column-gap: 24px;
+  row-gap: 4px;
+  align-items: center;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.3);
+}
+
+/* Clickable Avatar Circle */
+.avatar-circle {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #D8E2DC, #FFF3B0);
+  color: #13151B;
+  font-size: 2.1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 2px solid rgba(255, 243, 176, 0.45);
+  box-shadow: 0 0 24px rgba(216, 226, 220, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.avatar-circle:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 28px rgba(255, 243, 176, 0.55);
+}
+
+.avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.edit-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: #13151B;
+  color: #FFF3B0;
+  border: 1px solid #FFF3B0;
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Stacked Single-Line Identity Rows */
+.handle {
+  grid-column: 2;
+  color: #FFF3B0; /* Pastel Buttercream */
+  font-size: 1.55rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.profile-hero h1 {
+  grid-column: 2;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: #D8E2DC; /* Pastel Sage */
+  white-space: nowrap;
+}
+
+.joined {
+  grid-column: 2;
+  color: #7E8499;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.stat-card {
+  background-color: #1B1E28;
+  padding: 20px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: center;
+}
+
+.stat-value {
+  display: block;
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #D8E2DC;
+  margin-bottom: 6px;
+}
+
+.stat-title {
+  font-size: 0.84rem;
+  color: #8E92A4;
+}
+
+/* Edit Card */
+.edit-card {
+  background-color: #1B1E28;
+  padding: 28px 30px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.edit-card h2 {
+  color: #D8E2DC;
+  font-size: 1.25rem;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  font-size: 0.86rem;
+  color: #A6ACBE;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group textarea {
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #13151B;
+  color: #F4F4F6;
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: #D8E2DC;
+}
+
+.form-group input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.save-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+#save-profile-btn {
+  padding: 12px 26px;
+  border: none;
+  border-radius: 50px;
+  background-color: #FFF3B0;
+  color: #13151B;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+#save-profile-btn:hover {
+  box-shadow: 0 0 18px rgba(255, 243, 176, 0.55);
+  transform: translateY(-1px);
+}
+
+.save-msg {
+  font-size: 0.88rem;
+  color: #D8E2DC;
+}
+
+.hidden {
+  display: none;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .navbar {
+    padding: 12px 16px;
+  }
+  .back-link {
+    padding: 6px 11px;
+    font-size: 0.8rem;
+  }
+  .brand-title {
+    font-size: 1.3rem;
+  }
+  #logout-btn {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+  .profile-hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding: 24px 18px;
+  }
+  .avatar-circle,
+  .handle,
+  .profile-hero h1,
+  .joined {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .edit-card {
+    padding: 22px 18px;
+  }
+}

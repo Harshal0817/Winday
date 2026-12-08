@@ -1,0 +1,104 @@
+/* Reset & Base Layout */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #1E2028; /* Midnight Slate */
+  color: #F4F4F6;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* Main Login Card */
+.login_box {
+  background-color: #262934;
+  padding: 36px 32px;
+  border-radius: 20px;
+  width: 340px;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 243, 176, 0.14);
+}
+
+.login_box h2 {
+  color: #FFF3B0; /* Pastel Buttercream */
+  font-size: 1.6rem;
+  margin-bottom: 20px;
+  letter-spacing: 0.5px;
+}
+
+/* Inputs */
+.login_box input {
+  width: 100%;
+  padding: 12px 14px;
+  margin: 8px 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background-color: #1E2028;
+  color: #F4F4F6;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.login_box input::placeholder {
+  color: #8E92A4;
+}
+
+.login_box input:focus {
+  border-color: #FFF3B0;
+  box-shadow: 0 0 10px rgba(255, 243, 176, 0.25);
+}
+
+/* Log In Button with Pastel Hover Glow */
+#login-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 16px;
+  border: none;
+  border-radius: 50px;
+  background-color: #FFF3B0; /* Pastel Buttercream */
+  color: #1E2028;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease, transform 0.2s ease, background-color 0.3s ease;
+}
+
+#login-btn:hover {
+  background-color: #FFF7CC;
+  box-shadow:
+    0 0 15px rgba(255, 243, 176, 0.7),
+    0 0 30px rgba(255, 243, 176, 0.4);
+  transform: translateY(-2px);
+}
+
+/* Status / Error Message */
+#msg {
+  margin-top: 12px;
+  min-height: 18px;
+  font-size: 0.88rem;
+  color: #FDE2E4; /* Pastel Peach-Pink for errors */
+}
+
+/* Switch to Signup Link */
+.login_box a {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 0.88rem;
+  color: #D8E2DC; /* Pastel Sage */
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.login_box a:hover {
+  text-decoration: underline;
+  opacity: 0.85;
+}
+

@@ -1,0 +1,171 @@
+/* Reset & Base Layout */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #1E2028; /* Midnight Slate */
+  color: #F4F4F6;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* Main Signup Card */
+.signup_box {
+  background-color: #262934;
+  padding: 36px 32px;
+  border-radius: 20px;
+  width: 340px;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(216, 226, 220, 0.12);
+}
+
+.signup_box h2 {
+  color: #D8E2DC; /* Pastel Sage */
+  font-size: 1.6rem;
+  margin-bottom: 20px;
+  letter-spacing: 0.5px;
+}
+
+/* Inputs */
+.signup_box input {
+  width: 100%;
+  padding: 12px 14px;
+  margin: 8px 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background-color: #1E2028;
+  color: #F4F4F6;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.signup_box input::placeholder {
+  color: #8E92A4;
+}
+
+.signup_box input:focus {
+  border-color: #D8E2DC;
+  box-shadow: 0 0 10px rgba(216, 226, 220, 0.25);
+}
+
+/* Sign Up Button with Pastel Hover Glow */
+#signup-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 16px;
+  border: none;
+  border-radius: 50px;
+  background-color: #D8E2DC; /* Pastel Sage */
+  color: #1E2028;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease, transform 0.2s ease, background-color 0.3s ease;
+}
+
+#signup-btn:hover {
+  background-color: #E2ECE9; /* Mint Breeze */
+  box-shadow:
+    0 0 15px rgba(216, 226, 220, 0.7),
+    0 0 30px rgba(216, 226, 220, 0.4);
+  transform: translateY(-2px);
+}
+
+/* Status / Error Message */
+#msg {
+  margin-top: 12px;
+  min-height: 18px;
+  font-size: 0.88rem;
+  color: #FDE2E4; /* Pastel Peach-Pink for errors */
+}
+
+/* Switch to Login Link */
+.signup_box a {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 0.88rem;
+  color: #FFF3B0; /* Pastel Buttercream */
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.signup_box a:hover {
+  text-decoration: underline;
+  opacity: 0.85;
+}
+
+/* Email Confirmation Pop-Up Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 17, 23, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.hidden {
+  display: none;
+}
+
+.modal-content {
+  background-color: #262934;
+  color: #F4F4F6;
+  padding: 30px 26px;
+  border-radius: 20px;
+  width: 320px;
+  text-align: center;
+  border: 1px solid rgba(255, 243, 176, 0.25);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+.modal-content h3 {
+  color: #D8E2DC;
+  font-size: 1.35rem;
+  margin-bottom: 10px;
+}
+
+.modal-content p {
+  color: #C5C8D4;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.modal-content strong {
+  color: #FFF3B0;
+}
+
+.modal-btn {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 10px 26px;
+  border-radius: 50px;
+  background-color: #FFF3B0; /* Pastel Buttercream */
+  color: #1E2028;
+  text-decoration: none;
+  font-weight: bold;
+  transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+
+.modal-btn:hover {
+  box-shadow: 0 0 18px rgba(255, 243, 176, 0.65);
+  transform: translateY(-2px);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #1E2028 inset;
+  -webkit-text-fill-color: #F4F4F6;
+  transition: background-color 5000s ease-in-out 0s;
+}

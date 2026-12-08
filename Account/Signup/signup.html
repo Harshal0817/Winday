@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sign Up - Winday</title>
+    <link rel="stylesheet" href="signup.css">
+    <script src="../../Auth/supabase.js"></script>
+    <link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1E2028">
+<link rel="apple-touch-icon" href="/Assets/logo-192.png">
+
+</head>
+<body>
+    <div class="signup_box">
+        <h2>Create Account</h2>
+        <input type="text" id="name" placeholder="Enter your name" required>
+        <input type="text" id="username" placeholder="Choose your unique Username" required>
+        <input type="email" id="email" placeholder="Enter your email" required>
+        <input type="password" id="password" placeholder="Create a password" required>
+        <button type="button" id="signup-btn">Sign Up</button>
+        <p id="msg"></p>
+        <a href="../Login/login.html">Already have an account? Log in</a>
+    </div>
+
+    <!-- Email Confirmation Pop-Up -->
+    <div id="verify-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Check Your Inbox ✉️</h3>
+            <p>We sent a confirmation link to <strong id="user-email"></strong>. Click it to verify your Winday account, then log in.</p>
+            <a href="../Login/login.html" class="modal-btn">Go to Login</a>
+        </div>
+    </div>
+
+    <script type="module" src="signup.js"></script>
+</body>
+</html>
+

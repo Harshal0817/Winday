@@ -1,0 +1,71 @@
+/* Reset & Base Layout */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background-color: #1E2028; /* Matches Login & Signup Midnight Slate */
+  color: #F4F4F6;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Splash Screen Container */
+.splash_screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  text-align: center;
+}
+
+/* Logo Container */
+.logo_ss {
+  width: 120px;
+  margin-bottom: 24px;
+}
+
+.logo_ss img {
+  width: 100%;
+  height: auto;
+  border-radius: 24px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(216, 226, 220, 0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.logo_ss img:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 24px rgba(216, 226, 220, 0.3);
+}
+
+/* CTA Button / Link (Works for both <button> and <a class="cta-btn">) */
+.splash_screen button,
+.splash_screen a {
+  display: inline-block;
+  text-decoration: none;
+  background-color: #D8E2DC; /* Pastel Sage */
+  color: #1E2028;
+  font-size: 1.25rem;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+}
+
+.splash_screen button:hover,
+.splash_screen a:hover {
+  background-color: #E2ECE9; /* Mint Breeze */
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 15px rgba(216, 226, 220, 0.7),
+    0 0 30px rgba(216, 226, 220, 0.4);
+}
+

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winday — Profile</title>
+    <link rel="stylesheet" href="profile.css">
+    <script src="../Auth/supabase.js"></script>
+</head>
+<body>
+    <!-- Top Navbar -->
+    <header class="navbar">
+        <div class="nav-left">
+            <a href="../Home/home.html" class="back-link">← Workspace</a>
+        </div>
+        <div class="nav-center">
+            <span class="brand-title">Winday</span>
+        </div>
+        <div class="nav-right">
+            <button type="button" id="logout-btn">Log Out</button>
+        </div>
+    </header>
+
+    <!-- Profile Container -->
+    <main class="profile-container">
+        <section class="profile-hero">
+            <label for="avatar-upload" class="avatar-circle" title="Click to change photo">
+                <img id="profile-avatar-img" src="" alt="Profile Picture" class="hidden">
+                <span id="avatar-initial">H</span>
+                <span class="edit-badge">✎</span>
+                <input type="file" id="avatar-upload" accept="image/*" hidden>
+            </label>
+
+            
+                <p id="username-handle" class="handle">@username</p>
+                <h1 id="display-name">Loading...</h1>
+                <p id="joined-date" class="joined">Member since...</p>
+            </div>
+        </section>
+
+        <!-- Stats Overview Grid -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-value" id="stat-completed">0</span>
+                <span class="stat-title">Tasks Completed</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" id="stat-rate">0%</span>
+                <span class="stat-title">Completion Rate</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" id="stat-days">0</span>
+                <span class="stat-title">Active Days</span>
+            </div>
+        </section>
+
+        <!-- Edit Profile Details Card -->
+        <section class="edit-card">
+            <h2>Profile Settings</h2>
+            <div class="form-group">
+                <label for="edit-fullname">Display Name</label>
+                <input type="text" id="edit-fullname" placeholder="Your full name">
+            </div>
+            <div class="form-group">
+                <label for="edit-bio">Focus / Bio</label>
+                <textarea id="edit-bio" rows="3" placeholder="e.g., Building daily study & work consistency"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="edit-email">Verified Email</label>
+                <input type="email" id="edit-email" disabled>
+            </div>
+            <div class="save-row">
+                <button type="button" id="save-profile-btn">Save Changes</button>
+                <span id="save-msg" class="save-msg"></span>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="profile.js"></script>
+</body>
+</html>
