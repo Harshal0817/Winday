@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download Winday — Daily Habit & Focus Tracker</title>
+  <link rel="icon" type="image/png" href="/Assets/logo-192.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #1E2028;
+      color: #F4F4F6;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 20px;
+    }
+    .container { max-width: 720px; width: 100%; text-align: center; }
+    .app-icon {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      margin: 0 auto 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(216, 226, 220, 0.2);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(216, 226, 220, 0.12);
+      color: #D8E2DC;
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 2.4rem; margin-bottom: 12px; letter-spacing: -0.5px; }
+    .subtitle { color: #A1A6B4; font-size: 1.1rem; max-width: 540px; margin: 0 auto 32px; }
+    .cta-group { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-bottom: 40px; }
+    .btn-primary {
+      background-color: #D8E2DC;
+      color: #1E2028;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 14px 28px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .btn-primary:hover {
+      background-color: #E2ECE9;
+      transform: translateY(-2px);
+      box-shadow: 0 0 24px rgba(216, 226, 220, 0.45);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: #F4F4F6;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 14px 24px;
+      border-radius: 50px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      text-align: left;
+      margin-bottom: 40px;
+    }
+    .card {
+      background: #262934;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .card h3 { color: #D8E2DC; font-size: 1.1rem; margin-bottom: 10px; }
+    .card ol { padding-left: 20px; color: #C5C9D6; font-size: 0.95rem; }
+    .card li { margin-bottom: 6px; }
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      color: #A1A6B4;
+      font-size: 0.9rem;
+    }
+    .features span {
+      background: #262934;
+      padding: 8px 16px;
+      border-radius: 12px;
+    }
+    footer { margin-top: 48px; color: #6E7382; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="/Assets/Logo.png" alt="Winday Logo" class="app-icon">
+    <div class="badge">Available for Android, iOS & Desktop</div>
+    <h1>Build Daily Consistency with Winday</h1>
+    <p class="subtitle">
+      Track daily tasks, log deep focus sessions, build weekly momentum, and stay accountable with your Study Circle.
+    </p>
+
+    <div class="cta-group">
+      <a id="launch-btn" href="https://vercel.app" class="btn-primary">
+        Open & Install Winday
+      </a>
+      <button id="copy-btn" class="btn-secondary" onclick="copyAppLink()">
+        Copy App Link
+      </button>
+    </div>
+
+    <div class="steps-grid">
+      <div class="card">
+        <h3>Android & Desktop (Chrome)</h3>
+        <ol>
+          <li>Tap <strong>Open & Install Winday</strong> above.</li>
+          <li>Open your browser menu (<strong>⋮</strong>) or address bar.</li>
+          <li>Tap <strong>Install App</strong> or <strong>Add to Home screen</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>iPhone & iPad (Safari)</h3>
+        <ol>
+          <li>Open the link in <strong>Safari</strong>.</li>
+          <li>Tap the <strong>Share icon</strong> at the bottom bar.</li>
+          <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="features">
+      <span>Daily Task Tracker</span>
+      <span>Focus Stopwatch</span>
+      <span>Weekly Momentum</span>
+      <span>Study Circle</span>
+      <span>Works Offline</span>
+    </div>
+
+    <footer>Built by Harshal • Winday PWA</footer>
+  </div>
+
+  <script>
+    const APP_URL = "https://vercel.app";
+    document.getElementById("launch-btn").href = APP_URL;
+
+    function copyAppLink() {
+      navigator.clipboard.writeText(APP_URL).then(() => {
+        const btn = document.getElementById("copy-btn");
+        btn.textContent = "Link Copied!";
+        setTimeout(() => (btn.textContent = "Copy App Link"), 2000);
+      });
+    }
+  </script>
+</body>
+</html>
+
