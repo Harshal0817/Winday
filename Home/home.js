@@ -1,3 +1,5 @@
+import { supabase } from '../Auth/auth.js'
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js')
@@ -5,8 +7,6 @@ if ('serviceWorker' in navigator) {
       .catch((err) => console.error('SW error:', err));
   });
 }
-
-import { supabase } from '../Auth/auth.js'
 
 const greetingEl = document.getElementById('greeting')
 const navAvatarImgEl = document.getElementById('nav-avatar-img')
@@ -95,7 +95,6 @@ function formatHoursMinutes(totalSec) {
   return `${hrs}h ${mins}m`
 }
 
-
 // LocalStorage Persistence
 function saveTasksToLocalStorage() {
   localStorage.setItem(`winday_tasks_${currentUser.id}`, JSON.stringify(allTasks))
@@ -112,12 +111,12 @@ function loadFromLocalStorage() {
   const savedSessions = localStorage.getItem(`winday_sessions_${currentUser.id}`)
   focusSessions = savedSessions ? JSON.parse(savedSessions) : []
 }
+
 // Focus Timer UI & Controls
 function updateTimerUI() {
   const selectedDate = datePickerEl.value
   const readOnly = isPastDate(selectedDate)
 
-  // Populate task dropdown with tasks from the chosen date
   const currentSelection = timerTaskSelectEl.value
   const dateTasks = allTasks.filter(t => t.task_date === selectedDate)
 
@@ -133,14 +132,12 @@ function updateTimerUI() {
     timerTaskSelectEl.value = currentSelection
   }
 
-  // Show total hours & minutes logged on this date
   const daySeconds = focusSessions
     .filter(s => s.session_date === selectedDate)
     .reduce((sum, s) => sum + s.seconds, 0)
 
   dailyTotalTimeEl.textContent = `${formatHoursMinutes(daySeconds)} logged`
 
-  // Disable timer controls on past lapsed dates
   timerStartBtn.disabled = readOnly
   if (readOnly && timerInterval) {
     clearInterval(timerInterval)
@@ -155,14 +152,12 @@ timerStartBtn.addEventListener('click', () => {
   if (isPastDate(datePickerEl.value)) return
 
   if (timerInterval) {
-    // Pause
     clearInterval(timerInterval)
     timerInterval = null
     timerStartBtn.textContent = 'Resume'
     timerStartBtn.classList.remove('running')
     timerDisplayEl.classList.remove('running')
   } else {
-    // Start / Resume
     timerInterval = setInterval(() => {
       elapsedSeconds++
       timerDisplayEl.textContent = formatHMS(elapsedSeconds)
@@ -193,7 +188,6 @@ timerSaveBtn.addEventListener('click', async () => {
   focusSessions.push(newSession)
   saveSessionsToLocalStorage()
 
-  // Reset stopwatch
   elapsedSeconds = 0
   timerDisplayEl.textContent = '00:00:00'
   timerDisplayEl.classList.remove('running')
@@ -203,10 +197,8 @@ timerSaveBtn.addEventListener('click', async () => {
 
   updateTimerUI()
 
-  // Sync to Supabase in background
   await supabase.from('focus_sessions').insert(newSession)
 })
-
 // Study Circle Search
 async function searchStudyCircle() {
   const query = circleSearchInput.value.trim().toLowerCase().replace(/^@/, '')
@@ -261,6 +253,7 @@ circleSearchBtn.addEventListener('click', searchStudyCircle)
 circleSearchInput.addEventListener('keypress', (e) => {
   if (e.key === 'Enter') searchStudyCircle()
 })
+
 // Initialize Workspace
 async function init() {
   const { data: { session } } = await supabase.auth.getSession()
@@ -280,7 +273,15 @@ async function init() {
     day: 'numeric'
   })
 
-  const savedAvatar = localStorage.getItem(`winday_avatar_${currentUser.id}`)
+  // Sync Avatar across devices (Cloud metadata first, localStorage fallback)
+  const cloudAvatar = currentUser.user_metadata?.avatar_url
+  const localAvatar = localStorage.getItem(`winday_avatar_${currentUser.id}`)
+  const savedAvatar = cloudAvatar || localAvatar
+
+  if (cloudAvatar) {
+    localStorage.setItem(`winday_avatar_${currentUser.id}`, cloudAvatar)
+  }
+
   if (savedAvatar) {
     navAvatarImgEl.src = savedAvatar
     navAvatarImgEl.classList.remove('hidden')
@@ -488,6 +489,3 @@ logoutBtn.addEventListener('click', async () => {
 })
 
 init()
-
-
-
