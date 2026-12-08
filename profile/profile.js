@@ -1,5 +1,13 @@
 import { supabase } from '../Auth/auth.js'
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(() => console.log('Winday SW active'))
+      .catch((err) => console.error('SW error:', err));
+  });
+}
+
 const avatarUploadEl = document.getElementById('avatar-upload')
 const profileAvatarImgEl = document.getElementById('profile-avatar-img')
 const avatarInitialEl = document.getElementById('avatar-initial')
@@ -46,8 +54,15 @@ async function initProfile() {
   const fullName = currentUser.user_metadata?.full_name || username
   const bio = currentUser.user_metadata?.bio || ''
 
-  // Render Avatar (localStorage photo or initial)
-  const savedAvatar = localStorage.getItem(`winday_avatar_${currentUser.id}`)
+  // Render Avatar from Supabase cloud metadata first, fallback to localStorage
+  const cloudAvatar = currentUser.user_metadata?.avatar_url
+  const localAvatar = localStorage.getItem(`winday_avatar_${currentUser.id}`)
+  const savedAvatar = cloudAvatar || localAvatar
+
+  if (cloudAvatar) {
+    localStorage.setItem(`winday_avatar_${currentUser.id}`, cloudAvatar)
+  }
+
   renderAvatar(savedAvatar, username.charAt(0).toUpperCase())
 
   // Render Identity
@@ -75,15 +90,17 @@ async function initProfile() {
   statDaysEl.textContent = activeDays
 }
 
-// Handle Profile Picture Upload & Resize (200x200)
+// Handle Profile Picture Upload, Resize (200x200) & Sync to Supabase
 avatarUploadEl.addEventListener('change', (e) => {
   const file = e.target.files[0]
   if (!file) return
 
+  saveMsgEl.textContent = 'Uploading photo...'
+
   const reader = new FileReader()
   reader.onload = (event) => {
     const img = new Image()
-    img.onload = () => {
+    img.onload = async () => {
       const canvas = document.createElement('canvas')
       const size = 200
       canvas.width = size
@@ -96,10 +113,22 @@ avatarUploadEl.addEventListener('change', (e) => {
       const sy = (img.height - minSide) / 2
       ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size)
 
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.82)
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
+
+      // 1. Save locally for instant offline display
       localStorage.setItem(`winday_avatar_${currentUser.id}`, dataUrl)
       renderAvatar(dataUrl, '')
-      saveMsgEl.textContent = 'Profile picture updated! ✨'
+
+      // 2. Sync to Supabase user_metadata so all devices see it
+      const { error } = await supabase.auth.updateUser({
+        data: { avatar_url: dataUrl }
+      })
+
+      if (error) {
+        saveMsgEl.textContent = 'Saved locally, cloud sync failed.'
+      } else {
+        saveMsgEl.textContent = 'Profile picture synced across devices! ✨'
+      }
       setTimeout(() => (saveMsgEl.textContent = ''), 2500)
     }
     img.src = event.target.result
@@ -141,4 +170,3 @@ logoutBtn.addEventListener('click', async () => {
 })
 
 initProfile()
-
