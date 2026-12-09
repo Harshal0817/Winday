@@ -108,7 +108,7 @@ window.addEventListener('popstate', (event) => {
     switchTab(state.tab || 'home', false)
   }
 })
-// ==================== 3. HOME WORKSPACE (TASKS & FOCUS TIMER) ====================
+// ==================== 3. HOME WORKSPACE (TIMER & HELPERS) ====================
 const greetingEl = document.getElementById('greeting')
 const todayDateEl = document.getElementById('today-date')
 const tasksHeadingEl = document.getElementById('tasks-heading')
@@ -262,7 +262,7 @@ timerSaveBtn.addEventListener('click', async () => {
 
   await supabase.from('focus_sessions').insert(newSession)
 })
-
+// ==================== 4. HOME WORKSPACE (TASKS & MOMENTUM) ====================
 function renderHome() {
   const selectedDate = datePickerEl.value
   const todayStr = getLocalDateString()
@@ -384,13 +384,27 @@ async function addTask() {
   })
 }
 
-btnYesterday.addEventListener('click', () => { datePickerEl.value = getOffsetDateString(-1); renderHome() })
-btnToday.addEventListener('click', () => { datePickerEl.value = getOffsetDateString(0); renderHome() })
-btnTomorrow.addEventListener('click', () => { datePickerEl.value = getOffsetDateString(1); renderHome() })
+btnYesterday.addEventListener('click', () => {
+  datePickerEl.value = getOffsetDateString(-1)
+  renderHome()
+})
+
+btnToday.addEventListener('click', () => {
+  datePickerEl.value = getOffsetDateString(0)
+  renderHome()
+})
+
+btnTomorrow.addEventListener('click', () => {
+  datePickerEl.value = getOffsetDateString(1)
+  renderHome()
+})
+
 datePickerEl.addEventListener('change', renderHome)
 addTaskBtn.addEventListener('click', addTask)
-taskInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addTask() })
-// ==================== 4. CHATS (THREAD, LONG-PRESS DELETE & SYNC) ====================
+taskInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') addTask()
+})
+// ==================== 5. CHATS (CONVERSATIONS & THREAD OPENING) ====================
 const conversationListEl = document.getElementById('conversation-list')
 const threadBackBtn = document.getElementById('thread-back-btn')
 const peerAvatarEl = document.getElementById('peer-avatar')
@@ -399,6 +413,11 @@ const peerFullnameEl = document.getElementById('peer-fullname')
 const messagesFeedEl = document.getElementById('messages-feed')
 const messageForm = document.getElementById('message-form')
 const messageInput = document.getElementById('message-input')
+
+// Force soft keyboard open in Android APK WebView
+messageInput.addEventListener('click', () => {
+  messageInput.focus()
+})
 
 const msgActionModal = document.getElementById('msg-action-modal')
 const modalMsgPreview = document.getElementById('modal-msg-preview')
@@ -507,16 +526,16 @@ async function openChatThread(peer, pushHistory = true) {
 
   if (!messages || messages.length === 0) {
     messagesFeedEl.innerHTML = '<div class="empty-msg">No messages yet. Say hi! 👋</div>'
-    return
+  } else {
+    messages.forEach(msg => {
+      appendMessageBubble(msg.id, msg.content, msg.sender_id === currentUser.id, msg.created_at)
+    })
   }
 
-  messages.forEach(msg => {
-    appendMessageBubble(msg.id, msg.content, msg.sender_id === currentUser.id, msg.created_at)
-  })
-
   scrollToBottom()
+  setTimeout(() => messageInput.focus(), 100)
 }
-
+// ==================== 6. MESSAGE BUBBLES, DELETE & LIVE SYNC ====================
 function appendMessageBubble(msgId, text, isSent, timestamp) {
   if (msgId && renderedMessageIds.has(msgId)) return
   if (msgId) renderedMessageIds.add(msgId)
@@ -691,7 +710,7 @@ function startChatSync() {
     }
   }, 1500)
 }
-// ==================== 5. FOLLOW / FOLLOW BACK SYSTEM ====================
+// ==================== 7. FOLLOW / FOLLOW BACK SYSTEM ====================
 const statFollowersEl = document.getElementById('stat-followers')
 const statFollowingEl = document.getElementById('stat-following')
 const openFollowersBtn = document.getElementById('open-followers-btn')
@@ -784,7 +803,7 @@ if (openFollowersBtn) openFollowersBtn.addEventListener('click', () => openFollo
 if (openFollowingBtn) openFollowingBtn.addEventListener('click', () => openFollowModal('following'))
 if (closeFollowModalBtn) closeFollowModalBtn.addEventListener('click', () => followListModal.classList.add('hidden'))
 
-// ==================== 6. SEARCH TAB (STUDY CIRCLE) ====================
+// ==================== 8. SEARCH TAB (STUDY CIRCLE) ====================
 const circleSearchInput = document.getElementById('circle-search-input')
 const circleSearchBtn = document.getElementById('circle-search-btn')
 const circleResultsEl = document.getElementById('circle-results')
@@ -860,7 +879,7 @@ circleSearchBtn.addEventListener('click', searchStudyCircle)
 circleSearchInput.addEventListener('keypress', (e) => {
   if (e.key === 'Enter') searchStudyCircle()
 })
-// ==================== 7. PROFILE TAB (INSTAGRAM STYLE) ====================
+// ==================== 9. PROFILE TAB (INSTAGRAM STYLE) ====================
 const avatarUploadEl = document.getElementById('avatar-upload')
 const profileAvatarImgEl = document.getElementById('profile-avatar-img')
 const avatarInitialEl = document.getElementById('avatar-initial')
@@ -965,7 +984,7 @@ logoutBtn.addEventListener('click', async () => {
   window.location.href = '../Account/Login/login.html'
 })
 
-// ==================== 8. INITIALIZATION ====================
+// ==================== 10. INITIALIZATION ====================
 async function initApp() {
   const { data: { session } } = await supabase.auth.getSession()
 
@@ -1042,3 +1061,6 @@ async function initApp() {
 }
 
 initApp()
+
+
+
