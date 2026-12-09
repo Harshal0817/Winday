@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Winday —  Chats</title>
-    <link rel="stylesheet" href="chat.css">
+    <title>Winday — Chats</title>
+    <link rel="stylesheet" href="chat.css?v=6">
     <script src="../Auth/supabase.js"></script>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#13151B">
@@ -17,6 +17,9 @@
         </div>
         <div class="nav-center">
             <span class="brand-title">Winday Chat</span>
+        </div>
+        <div class="nav-right">
+            <span class="e2ee-badge">🔒 Private Chat</span>
         </div>
     </header>
 
@@ -38,7 +41,7 @@
             <!-- Recent / Active Chats List -->
             <div class="section-label">Conversations</div>
             <ul id="conversation-list" class="conversation-list">
-                <li class="empty-list-msg">Search a @username above to start an encrypted chat.</li>
+                <li class="empty-list-msg">Search a @username above to start chatting.</li>
             </ul>
         </aside>
 
@@ -46,9 +49,9 @@
         <section class="chat-main" id="chat-main">
             <!-- Empty Placeholder when no chat is selected -->
             <div id="no-chat-selected" class="no-chat-state">
-                <div class="lock-icon">🔐</div>
-                <h3>End-to-End</h3>
-                <p>Messages are on your device before leaving your browser. Nobody—not even Winday admins—can read them.</p>
+                <div class="lock-icon">💬</div>
+                <h3>Winday Direct Messages</h3>
+                <p>Search any @username on the left to chat and stay accountable together.</p>
             </div>
 
             <!-- Active Conversation View -->
@@ -58,7 +61,7 @@
                     <div class="peer-avatar" id="peer-avatar">U</div>
                     <div class="peer-info">
                         <h3 id="peer-username">@username</h3>
-                        <span id="peer-status" class="peer-status">🔒 Keys verified</span>
+                        <span id="peer-encryption-status" class="peer-status">Winday Member</span>
                     </div>
                 </div>
 
@@ -78,7 +81,7 @@
         </section>
     </main>
 
-    <script type="module" src="chat.js"></script>
+    <script type="module" src="chat.js?v=6"></script>
 </body>
 </html>
 

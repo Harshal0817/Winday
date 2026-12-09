@@ -243,7 +243,7 @@ async function searchStudyCircle() {
         <div class="friend-bar-fill" style="width: ${percent}%;"></div>
       </div>
       <p class="friend-bio"></p>
-      ${isSelf ? '' : `<a href="../chat/chat.html?user=${encodeURIComponent(person.username)}" class="friend-chat-link">💬 Chat</a>`}
+      ${isSelf ? '' : `<a href="../chat/chat.html?user=${encodeURIComponent(person.username)}" class="friend-chat-link">💬 Message</a>`}
     `
     card.querySelector('.friend-bio').textContent =
       person.bio || person.full_name || 'Building daily consistency'
