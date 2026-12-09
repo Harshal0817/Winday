@@ -199,7 +199,7 @@ timerSaveBtn.addEventListener('click', async () => {
 
   await supabase.from('focus_sessions').insert(newSession)
 })
-// Study Circle Search
+// Study Circle Search (with direct Encrypted Chat link)
 async function searchStudyCircle() {
   const query = circleSearchInput.value.trim().toLowerCase().replace(/^@/, '')
   if (!query) return
@@ -230,6 +230,7 @@ async function searchStudyCircle() {
     const total = personTasks ? personTasks.length : 0
     const done = personTasks ? personTasks.filter(t => t.completed).length : 0
     const percent = total === 0 ? 0 : Math.round((done / total) * 100)
+    const isSelf = person.id === currentUser.id
 
     const card = document.createElement('div')
     card.className = 'friend-card'
@@ -242,6 +243,7 @@ async function searchStudyCircle() {
         <div class="friend-bar-fill" style="width: ${percent}%;"></div>
       </div>
       <p class="friend-bio"></p>
+      ${isSelf ? '' : `<a href="../chat/chat.html?user=${encodeURIComponent(person.username)}" class="friend-chat-link">💬 Encrypted Chat</a>`}
     `
     card.querySelector('.friend-bio').textContent =
       person.bio || person.full_name || 'Building daily consistency'
@@ -489,3 +491,4 @@ logoutBtn.addEventListener('click', async () => {
 })
 
 init()
+

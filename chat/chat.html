@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winday — Encrypted Chats</title>
+    <link rel="stylesheet" href="chat.css">
+    <script src="../Auth/supabase.js"></script>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#13151B">
+</head>
+<body>
+    <!-- Top Navbar -->
+    <header class="navbar">
+        <div class="nav-left">
+            <a href="../Home/home.html" class="back-btn">← Workspace</a>
+        </div>
+        <div class="nav-center">
+            <span class="brand-title">Winday Chat</span>
+        </div>
+        <div class="nav-right">
+            <span class="e2ee-badge" title="End-to-End Encrypted on your device">🔒 E2EE Active</span>
+        </div>
+    </header>
+
+    <!-- Main Chat Layout -->
+    <main class="chat-container">
+        <!-- LEFT PANEL: Search & Conversations -->
+        <aside class="chat-sidebar" id="chat-sidebar">
+            <div class="sidebar-header">
+                <h2>Messages</h2>
+                <div class="search-box">
+                    <input type="text" id="user-search-input" placeholder="Search @username to chat...">
+                    <button type="button" id="user-search-btn">Find</button>
+                </div>
+            </div>
+
+            <!-- Search Results Dropdown -->
+            <div id="search-results" class="search-results hidden"></div>
+
+            <!-- Recent / Active Chats List -->
+            <div class="section-label">Conversations</div>
+            <ul id="conversation-list" class="conversation-list">
+                <li class="empty-list-msg">Search a @username above to start an encrypted chat.</li>
+            </ul>
+        </aside>
+
+        <!-- RIGHT PANEL: Active Chat Window -->
+        <section class="chat-main" id="chat-main">
+            <!-- Empty Placeholder when no chat is selected -->
+            <div id="no-chat-selected" class="no-chat-state">
+                <div class="lock-icon">🔐</div>
+                <h3>End-to-End Encrypted</h3>
+                <p>Messages are encrypted on your device before leaving your browser. Nobody—not even Winday admins—can read them.</p>
+            </div>
+
+            <!-- Active Conversation View -->
+            <div id="active-chat-view" class="active-chat-view hidden">
+                <div class="chat-header">
+                    <button type="button" id="mobile-back-btn" class="mobile-back-btn">←</button>
+                    <div class="peer-avatar" id="peer-avatar">U</div>
+                    <div class="peer-info">
+                        <h3 id="peer-username">@username</h3>
+                        <span id="peer-encryption-status" class="peer-status">🔒 Keys verified</span>
+                    </div>
+                </div>
+
+                <div id="messages-feed" class="messages-feed"></div>
+
+                <form id="message-form" class="message-input-bar">
+                    <input 
+                        type="text" 
+                        id="message-input" 
+                        placeholder="Type a message or emoji..." 
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit" id="send-btn">Send</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="chat.js"></script>
+</body>
+</html>
+

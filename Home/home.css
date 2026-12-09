@@ -836,3 +836,50 @@ order: -1;
   border: 1px solid rgba(216, 226, 220, 0.2);
 }
 
+/* Navbar Encrypted Chats Button */
+.nav-chat-btn {
+  padding: 7px 16px;
+  border-radius: 50px;
+  background: rgba(216, 226, 220, 0.12);
+  border: 1px solid rgba(216, 226, 220, 0.35);
+  color: #D8E2DC;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.nav-chat-btn:hover {
+  background: #D8E2DC;
+  color: #13151B;
+  box-shadow: 0 0 14px rgba(216, 226, 220, 0.45);
+}
+
+/* Study Circle Direct Chat Link */
+.friend-chat-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #D8E2DC;
+  background: rgba(216, 226, 220, 0.12);
+  border: 1px solid rgba(216, 226, 220, 0.25);
+  padding: 4px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.friend-chat-link:hover {
+  background: #D8E2DC;
+  color: #13151B;
+}
+
+@media (max-width: 600px) {
+  .nav-chat-btn {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+}
+
