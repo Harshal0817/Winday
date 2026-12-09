@@ -414,4 +414,14 @@ body {
     max-width: 84%;
   }
 }
+body {
+  background-color: #13151B;
+  color: #F4F4F6;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  height: 100vh;
+  height: 100dvh; /* Fixes mobile browser bottom bar cutting off input box */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 

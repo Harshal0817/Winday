@@ -1,6 +1,5 @@
 import { supabase } from '../Auth/auth.js'
 
-// DOM Elements
 const chatContainerEl = document.querySelector('.chat-container')
 const userSearchInput = document.getElementById('user-search-input')
 const userSearchBtn = document.getElementById('user-search-btn')
@@ -19,12 +18,10 @@ const messageInput = document.getElementById('message-input')
 
 let currentUser = null
 let activePeer = null
-let knownPeers = new Map() // userId -> profile object
+let knownPeers = new Map()
+let renderedMessageIds = new Set()
 
-// ==========================================
-// 1. USER SEARCH & CONVERSATION LIST
-// ==========================================
-
+// 1. USER SEARCH & CONVERSATION SIDEBAR
 async function searchUsers() {
   const query = userSearchInput.value.trim().toLowerCase().replace(/^@/, '')
   if (!query) {
@@ -116,12 +113,10 @@ function renderConversationSidebar() {
   })
 }
 
-// ==========================================
-// 2. CHAT WINDOW, MESSAGING & REALTIME
-// ==========================================
-
+// 2. OPEN CHAT & LOAD HISTORY
 async function openChatWithUser(peer) {
   activePeer = peer
+  renderedMessageIds.clear()
   knownPeers.set(peer.id, peer)
   renderConversationSidebar()
 
@@ -143,19 +138,27 @@ async function openChatWithUser(peer) {
     .order('created_at', { ascending: true })
 
   messagesFeedEl.innerHTML = ''
-  if (error || !messages || messages.length === 0) {
+  if (error) {
+    messagesFeedEl.innerHTML = `<div class="empty-list-msg">Error loading chat: ${error.message}</div>`
+    return
+  }
+
+  if (!messages || messages.length === 0) {
     messagesFeedEl.innerHTML = '<div class="empty-list-msg">No messages yet. Say hello! 👋</div>'
     return
   }
 
   messages.forEach(msg => {
-    appendMessageBubble(msg.content, msg.sender_id === currentUser.id, msg.created_at)
+    appendMessageBubble(msg.id, msg.content, msg.sender_id === currentUser.id, msg.created_at)
   })
 
   scrollToBottom()
 }
 
-function appendMessageBubble(text, isSent, timestamp) {
+function appendMessageBubble(msgId, text, isSent, timestamp) {
+  if (msgId && renderedMessageIds.has(msgId)) return
+  if (msgId) renderedMessageIds.add(msgId)
+
   const placeholder = messagesFeedEl.querySelector('.empty-list-msg')
   if (placeholder) placeholder.remove()
 
@@ -165,7 +168,7 @@ function appendMessageBubble(text, isSent, timestamp) {
   const timeStr = new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
   const textNode = document.createElement('span')
-  textNode.textContent = text // Safely renders all characters, symbols & emojis
+  textNode.textContent = text
 
   const timeNode = document.createElement('span')
   timeNode.className = 'msg-time'
@@ -180,25 +183,40 @@ function scrollToBottom() {
   messagesFeedEl.scrollTop = messagesFeedEl.scrollHeight
 }
 
+// 3. SEND MESSAGE
 messageForm.addEventListener('submit', async (e) => {
   e.preventDefault()
   const text = messageInput.value.trim()
   if (!text || !activePeer) return
 
   messageInput.value = ''
+  const tempId = crypto.randomUUID()
   const nowIso = new Date().toISOString()
 
-  // Optimistic UI render
-  appendMessageBubble(text, true, nowIso)
+  appendMessageBubble(tempId, text, true, nowIso)
   scrollToBottom()
 
-  await supabase.from('messages').insert({
-    sender_id: currentUser.id,
-    receiver_id: activePeer.id,
-    content: text
-  })
+  const { data, error } = await supabase
+    .from('messages')
+    .insert({
+      sender_id: currentUser.id,
+      receiver_id: activePeer.id,
+      content: text
+    })
+    .select()
+    .single()
+
+  if (error) {
+    alert('Message failed to send: ' + error.message)
+    return
+  }
+
+  if (data) {
+    renderedMessageIds.add(data.id)
+  }
 })
 
+// 4. REALTIME + 3-SECOND FALLBACK SYNC
 function subscribeToIncomingMessages() {
   supabase
     .channel('winday-chat-realtime')
@@ -212,9 +230,8 @@ function subscribeToIncomingMessages() {
       },
       (payload) => {
         const newMsg = payload.new
-
         if (activePeer && newMsg.sender_id === activePeer.id) {
-          appendMessageBubble(newMsg.content, false, newMsg.created_at)
+          appendMessageBubble(newMsg.id, newMsg.content, false, newMsg.created_at)
           scrollToBottom()
         } else {
           loadRecentConversations()
@@ -222,12 +239,30 @@ function subscribeToIncomingMessages() {
       }
     )
     .subscribe()
+
+  // Fallback check every 3 seconds in case mobile pauses WebSockets
+  setInterval(async () => {
+    if (!activePeer) return
+    const { data: latest } = await supabase
+      .from('messages')
+      .select('*')
+      .eq('sender_id', activePeer.id)
+      .eq('receiver_id', currentUser.id)
+      .order('created_at', { ascending: false })
+      .limit(10)
+
+    if (!latest || latest.length === 0) return
+
+    latest.reverse().forEach(msg => {
+      if (!renderedMessageIds.has(msg.id)) {
+        appendMessageBubble(msg.id, msg.content, false, msg.created_at)
+        scrollToBottom()
+      }
+    })
+  }, 3000)
 }
 
-// ==========================================
-// 3. INITIALIZATION & EVENTS
-// ==========================================
-
+// 5. EVENTS & INIT
 userSearchBtn.addEventListener('click', searchUsers)
 userSearchInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') searchUsers()
@@ -248,7 +283,6 @@ async function init() {
   await loadRecentConversations()
   subscribeToIncomingMessages()
 
-  // Auto-open chat if navigated from Study Circle (?user=username)
   const params = new URLSearchParams(window.location.search)
   const targetUsername = params.get('user')
   if (targetUsername) {
