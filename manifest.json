@@ -2,11 +2,11 @@
   "name": "Winday - Daily Tracker",
   "short_name": "Winday",
   "description": "Daily habit and task tracker",
-  "start_url": "/Main/index.html",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#111827",
+  "background_color": "#13151B",
+  "theme_color": "#13151B",
   "icons": [
     {
       "src": "/Assets/logo-192.png",

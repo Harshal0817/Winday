@@ -6,7 +6,6 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Your existing init() function starts right below here
 import { supabase } from '../../Auth/auth.js'
 
 const nameInput = document.getElementById('name')
@@ -71,10 +70,14 @@ signupBtn.addEventListener('click', async () => {
     })
   }
 
+  // If Supabase auto-logs in immediately (email confirmation off), go straight to v11
+  if (data.session) {
+    window.location.href = '../../v11/index.html'
+    return
+  }
+
   msg.textContent = ''
   userEmailSpan.textContent = emailInput.value
   verifyModal.classList.remove('hidden')
 })
-
-
 

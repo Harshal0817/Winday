@@ -2,11 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=/Main/index.html">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Winday - Daily Tracker</title>
+  <script src="/Auth/supabase.js"></script>
 </head>
-<body>
-  <script>window.location.replace('/Main/index.html');</script>
+<body style="background-color: #13151B; margin: 0;">
+  <script type="module">
+    import { supabase } from '/Auth/auth.js'
+
+    async function routeUser() {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (session) {
+        window.location.replace('/v11/index.html')
+      } else {
+        window.location.replace('/Main/index.html')
+      }
+    }
+
+    routeUser()
+  </script>
 </body>
 </html>
-

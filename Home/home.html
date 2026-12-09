@@ -4,143 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Winday — Workspace</title>
+    <script>window.location.replace('../v11/index.html');</script>
     <link rel="stylesheet" href="home.css">
     <script src="../Auth/supabase.js"></script>
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#1E2028">
+    <meta name="theme-color" content="#13151B">
     <link rel="apple-touch-icon" href="/Assets/logo-192.png">
 </head>
-<body>
-    <!-- Top Navbar -->
-    <header class="navbar">
-        <div class="nav-left">
-            <img src="../Assets/Logo.png" alt="Winday Logo" class="nav-logo">
-            
-        </div>
-        <div class="nav-center">
-            <span class="brand-title">Winday</span>
-        </div>
-        <div class="nav-right">
-            <a href="../chat/chat.html" class="nav-chat-btn" title="Chats">💬</a>
-            <a href="../profile/profile.html" id="nav-avatar" class="avatar-btn" title="Open Profile">
-                <img id="nav-avatar-img" src="" alt="Profile" class="hidden">
-                <span id="nav-avatar-initial">H</span>
-            </a>
-            
-        </div>
-    </header>
-
-    <!-- 2-Column Workspace -->
-    <main class="workspace">
-        <!-- LEFT COLUMN: Greeting + Focus Counter + Tasks -->
-        <div class="main-col">
-            <!-- 1. Greeting & Progress Bar Card -->
-            <section class="hero-card">
-                <div class="hero-top">
-                    <div>
-                        <p id="today-date" class="date-label">Monday, December 7</p>
-                        <h1 id="greeting">Good evening, @user!</h1>
-                    </div>
-                    <div class="completion-ring" id="task-counter">0%</div>
-                </div>
-
-                <!-- Visual Progress Bar -->
-                <div class="progress-wrapper">
-                    <div class="progress-meta">
-                        <span id="progress-text">0 of 0 tasks completed</span>
-                        <span id="progress-status" class="status-pill">Ready to start</span>
-                    </div>
-                    <div class="progress-track">
-                        <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 2. Focus / Study Counter Card -->
-            <section class="timer-card">
-                <div class="timer-top-row">
-                    <div>
-                        <h3>Focus Counter</h3>
-                        <p class="sub-hint">Track study or work hours on any task for this date</p>
-                    </div>
-                    <span id="daily-total-time" class="time-badge">0h 0m logged</span>
-                </div>
-
-                <div class="timer-bar">
-                    <select id="timer-task-select" aria-label="Select task to track">
-                        <option value="General Focus">✨ General Focus</option>
-                    </select>
-
-                    <div class="timer-display" id="timer-display">00:00:00</div>
-
-                    <div class="timer-controls">
-                        <button type="button" id="timer-start-btn" class="timer-btn primary">Start</button>
-                        <button type="button" id="timer-save-btn" class="timer-btn secondary" disabled>Log Time</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 3. Tasks Card -->
-            <section class="tasks-card">
-                <div class="tasks-header">
-                    <div>
-                        <h2 id="tasks-heading">Today's Tasks</h2>
-                        <p class="sub-hint">Check off tasks as you finish them—saved automatically.</p>
-                    </div>
-                    <input type="date" id="task-date-picker" title="Switch date">
-                </div>
-
-                <!-- Add Task Bar with Category -->
-                <div class="task-input-row">
-                    <select id="task-tag" aria-label="Category">
-                        <option value="Study">📚 Study</option>
-                        <option value="Work">💻 Work</option>
-                        <option value="Habit">🌱 Habit</option>
-                        <option value="Goal">🎯 Goal</option>
-                    </select>
-                    <input type="text" id="task-input" placeholder="What do you want to accomplish?">
-                    <button type="button" id="add-task-btn">+ Add</button>
-                </div>
-
-                <!-- Task List -->
-                <ul id="task-list" class="task-list"></ul>
-                <div id="empty-msg" class="empty-msg">
-                    <span>✨</span>
-                    <p>No tasks assigned for this date yet. Add your first target above!</p>
-                </div>
-            </section>
-        </div>
-
-        <!-- RIGHT SIDEBAR: Quick Date Jump + Streak + Study Circle -->
-        <aside class="side-col">
-            <section class="side-card">
-                <h3>Quick Jump</h3>
-                <div class="quick-dates">
-                    <button type="button" class="date-chip" id="btn-yesterday">Yesterday</button>
-                    <button type="button" class="date-chip active" id="btn-today">Today</button>
-                    <button type="button" class="date-chip" id="btn-tomorrow">Tomorrow</button>
-                </div>
-            </section>
-
-            <section class="side-card">
-                <h3>Weekly Momentum</h3>
-                <p class="side-desc">Days with at least 1 completed task this week</p>
-                <div class="week-grid" id="week-grid"></div>
-            </section>
-
-            <section class="side-card community-card">
-                <h3>Study Circle</h3>
-                <p class="side-desc">Search any <strong>@username</strong> to check their daily progress.</p>
-                <div class="circle-search-row">
-                    <input type="text" id="circle-search-input" placeholder="e.g. harshal">
-                    <button type="button" id="circle-search-btn">Find</button>
-                </div>
-                <div id="circle-results" class="circle-results"></div>
-            </section>
-        </aside>
-    </main>
-
-    <script type="module" src="home.js"></script>
+<body style="background-color: #13151B;">
+    <noscript>
+        <meta http-equiv="refresh" content="0; url=../v11/index.html">
+    </noscript>
 </body>
 </html>
 

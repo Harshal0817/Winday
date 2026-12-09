@@ -24,7 +24,6 @@ loginBtn.addEventListener('click', async () => {
   if (error) {
     msg.textContent = error.message
   } else {
-    window.location.href = '../../Home/home.html'
+    window.location.href = '../../v11/index.html'
   }
 })
-
