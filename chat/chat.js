@@ -242,28 +242,35 @@ function subscribeToIncomingMessages() {
     )
     .subscribe()
 
-  // 2. Fast 1.5-second live sync fallback (guarantees zero manual refreshing)
+  // 2. Continuous 1.5-second live sync (updates open chat AND sidebar automatically)
   setInterval(async () => {
-    if (!activePeer || document.hidden) return
+    if (!currentUser) return
 
-    const { data: latest } = await supabase
-      .from('messages')
-      .select('*')
-      .eq('sender_id', activePeer.id)
-      .eq('receiver_id', currentUser.id)
-      .order('created_at', { ascending: false })
-      .limit(10)
+    if (activePeer) {
+      const { data: latest } = await supabase
+        .from('messages')
+        .select('*')
+        .eq('sender_id', activePeer.id)
+        .eq('receiver_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(10)
 
-    if (!latest || latest.length === 0) return
-
-    latest.reverse().forEach(msg => {
-      if (!renderedMessageIds.has(msg.id)) {
-        appendMessageBubble(msg.id, msg.content, false, msg.created_at)
-        scrollToBottom()
+      if (latest && latest.length > 0) {
+        latest.reverse().forEach(msg => {
+          if (!renderedMessageIds.has(msg.id)) {
+            appendMessageBubble(msg.id, msg.content, false, msg.created_at)
+            scrollToBottom()
+          }
+        })
       }
-    })
+    } else {
+      // Refresh sidebar list if no chat is open yet
+      loadRecentConversations()
+    }
   }, 1500)
 }
+
+
 
 // 5. EVENTS & INIT
 userSearchBtn.addEventListener('click', searchUsers)
