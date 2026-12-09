@@ -315,6 +315,7 @@ body {
 
 .msg-bubble {
   max-width: 72%;
+  width: fit-content;
   padding: 11px 15px;
   border-radius: 16px;
   font-size: 0.95rem;
@@ -323,20 +324,26 @@ body {
   white-space: pre-wrap;
 }
 
+/* Sent messages -> RIGHT side */
 .msg-bubble.sent {
   align-self: flex-end;
+  margin-left: auto;
   background: #D8E2DC;
   color: #13151B;
   border-bottom-right-radius: 4px;
 }
 
+/* Received messages -> LEFT side */
 .msg-bubble.received {
   align-self: flex-start;
+  margin-right: auto;
   background: #202430;
   color: #F4F4F6;
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-bottom-left-radius: 4px;
 }
+
+
 
 .msg-time {
   display: block;

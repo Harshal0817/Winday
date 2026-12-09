@@ -242,7 +242,7 @@ function subscribeToIncomingMessages() {
     )
     .subscribe()
 
-  // 2. Continuous 1.5-second live sync (updates open chat AND sidebar automatically)
+  // 2. Guaranteed 1.5-second live sync (no manual refresh needed)
   setInterval(async () => {
     if (!currentUser) return
 
@@ -253,7 +253,7 @@ function subscribeToIncomingMessages() {
         .eq('sender_id', activePeer.id)
         .eq('receiver_id', currentUser.id)
         .order('created_at', { ascending: false })
-        .limit(10)
+        .limit(15)
 
       if (latest && latest.length > 0) {
         latest.reverse().forEach(msg => {
@@ -264,11 +264,11 @@ function subscribeToIncomingMessages() {
         })
       }
     } else {
-      // Refresh sidebar list if no chat is open yet
       loadRecentConversations()
     }
   }, 1500)
 }
+
 
 
 
