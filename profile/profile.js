@@ -4,8 +4,8 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js')
       .then(() => console.log('Winday SW active'))
-      .catch((err) => console.error('SW error:', err));
-  });
+      .catch((err) => console.error('SW error:', err))
+  })
 }
 
 const avatarUploadEl = document.getElementById('avatar-upload')
@@ -164,9 +164,12 @@ saveProfileBtn.addEventListener('click', async () => {
   }
 })
 
-logoutBtn.addEventListener('click', async () => {
-  await supabase.auth.signOut()
-  window.location.href = '../Account/Login/login.html'
-})
+// Log Out from bottom of Profile Page
+if (logoutBtn) {
+  logoutBtn.addEventListener('click', async () => {
+    await supabase.auth.signOut()
+    window.location.href = '../Account/Login/login.html'
+  })
+}
 
 initProfile()
