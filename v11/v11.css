@@ -1034,4 +1034,84 @@ body {
     flex: 1;
   }
 }
+/* ==================== FOLLOW / FOLLOW BACK SYSTEM ==================== */
+.clickable-stat {
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 10px;
+  transition: background 0.15s ease;
+}
+
+.clickable-stat:hover {
+  background: var(--bg-elevated);
+}
+
+.follow-btn {
+  padding: 6px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--accent-mint);
+  background: var(--accent-mint);
+  color: var(--btn-text);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.follow-btn.follow-back {
+  background: var(--accent-cream);
+  border-color: var(--accent-cream);
+  color: var(--btn-text);
+}
+
+.follow-btn.following {
+  background: transparent;
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.friend-actions {
+  display: flex;
+  gap: 6px;
+}
+/* ==================== FOLLOW / FOLLOW BACK SYSTEM ==================== */
+.clickable-stat {
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 10px;
+  transition: background 0.15s ease;
+}
+
+.clickable-stat:hover {
+  background: var(--bg-elevated);
+}
+
+.follow-btn {
+  padding: 6px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--accent-mint);
+  background: var(--accent-mint);
+  color: var(--btn-text);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.follow-btn.follow-back {
+  background: var(--accent-cream);
+  border-color: var(--accent-cream);
+  color: var(--btn-text);
+}
+
+.follow-btn.following {
+  background: transparent;
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.friend-actions {
+  display: flex;
+  gap: 6px;
+}
 

@@ -793,6 +793,35 @@ async function searchStudyCircle() {
 
     circleResultsEl.appendChild(card)
   }
+      const fState = getFollowButtonState(person.id)
+    card.innerHTML = `
+      <div class="friend-top">
+        <span class="friend-username">@${person.username}</span>
+        <span class="friend-score">${done}/${total} today</span>
+      </div>
+      <div class="friend-bar-track">
+        <div class="friend-bar-fill" style="width: ${percent}%;"></div>
+      </div>
+      <div class="friend-footer">
+        <span class="sub-hint friend-bio-text"></span>
+        ${isSelf ? '' : `
+          <div class="friend-actions">
+            <button type="button" class="${fState.className}">${fState.label}</button>
+            <button type="button" class="msg-user-btn">✈️ Message</button>
+          </div>
+        `}
+      </div>
+    `
+
+    card.querySelector('.friend-bio-text').textContent =
+      person.bio || person.full_name || 'Building daily consistency'
+
+    if (!isSelf) {
+      const fBtn = card.querySelector('.follow-btn')
+      fBtn.addEventListener('click', () => toggleFollow(person.id, fBtn))
+      card.querySelector('.msg-user-btn').addEventListener('click', () => openChatThread(person, true))
+    }
+
 }
 
 circleSearchBtn.addEventListener('click', searchStudyCircle)
@@ -1008,3 +1037,96 @@ async function initApp() {
 
 initApp()
 
+// ==================== FOLLOW / FOLLOW BACK SYSTEM ====================
+let followingIds = new Set() // Users I follow
+let followerIds = new Set()  // Users who follow me
+
+const statFollowersEl = document.getElementById('stat-followers')
+const statFollowingEl = document.getElementById('stat-following')
+const openFollowersBtn = document.getElementById('open-followers-btn')
+const openFollowingBtn = document.getElementById('open-following-btn')
+const followListModal = document.getElementById('follow-list-modal')
+const followModalTitle = document.getElementById('follow-modal-title')
+const followModalList = document.getElementById('follow-modal-list')
+const closeFollowModalBtn = document.getElementById('close-follow-modal-btn')
+
+async function loadFollowRelations() {
+  const [{ data: myFollowing }, { data: myFollowers }] = await Promise.all([
+    supabase.from('follows').select('following_id').eq('follower_id', currentUser.id),
+    supabase.from('follows').select('follower_id').eq('following_id', currentUser.id)
+  ])
+
+  followingIds = new Set((myFollowing || []).map(r => r.following_id))
+  followerIds = new Set((myFollowers || []).map(r => r.follower_id))
+
+  if (statFollowersEl) statFollowersEl.textContent = followerIds.size
+  if (statFollowingEl) statFollowingEl.textContent = followingIds.size
+}
+
+function getFollowButtonState(targetUserId) {
+  const iFollowThem = followingIds.has(targetUserId)
+  const theyFollowMe = followerIds.has(targetUserId)
+
+  if (iFollowThem) return { label: 'Following ✓', className: 'follow-btn following' }
+  if (theyFollowMe) return { label: 'Follow Back', className: 'follow-btn follow-back' }
+  return { label: 'Follow', className: 'follow-btn' }
+}
+
+async function toggleFollow(targetUserId, btnEl) {
+  const isFollowing = followingIds.has(targetUserId)
+
+  if (isFollowing) {
+    followingIds.delete(targetUserId)
+    await supabase.from('follows').delete().eq('follower_id', currentUser.id).eq('following_id', targetUserId)
+  } else {
+    followingIds.add(targetUserId)
+    await supabase.from('follows').insert({ follower_id: currentUser.id, following_id: targetUserId })
+  }
+
+  const state = getFollowButtonState(targetUserId)
+  btnEl.textContent = state.label
+  btnEl.className = state.className
+  if (statFollowingEl) statFollowingEl.textContent = followingIds.size
+}
+
+async function openFollowModal(type) {
+  const ids = Array.from(type === 'followers' ? followerIds : followingIds)
+  followModalTitle.textContent = type === 'followers' ? 'Followers' : 'Following'
+  followModalList.innerHTML = '<li class="empty-msg">Loading...</li>'
+  followListModal.classList.remove('hidden')
+
+  if (ids.length === 0) {
+    followModalList.innerHTML = `<li class="empty-msg">No ${type} yet.</li>`
+    return
+  }
+
+  const { data: users } = await supabase
+    .from('profiles')
+    .select('id, username, full_name')
+    .in('id', ids)
+
+  followModalList.innerHTML = ''
+  ;(users || []).forEach(person => {
+    const state = getFollowButtonState(person.id)
+    const li = document.createElement('li')
+    li.className = 'conv-row'
+    li.innerHTML = `
+      <div class="peer-avatar">${person.username[0].toUpperCase()}</div>
+      <div class="conv-meta">
+        <div class="conv-username">@${person.username}</div>
+        <div class="sub-hint">${person.full_name || 'Winday Member'}</div>
+      </div>
+      <button type="button" class="${state.className}">${state.label}</button>
+    `
+    const fBtn = li.querySelector('button')
+    fBtn.addEventListener('click', (e) => {
+      e.stopPropagation()
+      toggleFollow(person.id, fBtn)
+    })
+    followModalList.appendChild(li)
+  })
+}
+
+if (openFollowersBtn) openFollowersBtn.addEventListener('click', () => openFollowModal('followers'))
+if (openFollowingBtn) openFollowingBtn.addEventListener('click', () => openFollowModal('following'))
+if (closeFollowModalBtn) closeFollowModalBtn.addEventListener('click', () => followListModal.classList.add('hidden'))
