@@ -8,7 +8,6 @@ if ('serviceWorker' in navigator) {
   })
 }
 
-
 // ==================== GLOBAL STATE ====================
 let currentUser = null
 let activeTab = 'home'
@@ -22,6 +21,8 @@ let knownPeers = new Map()
 let renderedMessageIds = new Set()
 let selectedMsgForAction = null
 
+let followingIds = new Set()
+let followerIds = new Set()
 
 // ==================== 1. LIGHT / DARK THEME ====================
 const themeToggleBtn = document.getElementById('theme-toggle-btn')
@@ -43,7 +44,6 @@ themeToggleBtn.addEventListener('click', () => {
   const current = document.documentElement.getAttribute('data-theme')
   applyTheme(current === 'light' ? 'dark' : 'light')
 })
-
 
 // ==================== 2. SPA NAVIGATION & DEVICE BACK BUTTON ====================
 const navTabs = document.querySelectorAll('.nav-tab')
@@ -108,7 +108,7 @@ window.addEventListener('popstate', (event) => {
     switchTab(state.tab || 'home', false)
   }
 })
-// ==================== 3. HOME WORKSPACE (TIMER & HELPERS) ====================
+// ==================== 3. HOME WORKSPACE (TASKS & FOCUS TIMER) ====================
 const greetingEl = document.getElementById('greeting')
 const todayDateEl = document.getElementById('today-date')
 const tasksHeadingEl = document.getElementById('tasks-heading')
@@ -135,7 +135,6 @@ const timerSaveBtn = document.getElementById('timer-save-btn')
 const btnYesterday = document.getElementById('btn-yesterday')
 const btnToday = document.getElementById('btn-today')
 const btnTomorrow = document.getElementById('btn-tomorrow')
-
 
 function getLocalDateString(dateObj = new Date()) {
   const year = dateObj.getFullYear()
@@ -177,7 +176,6 @@ function formatHoursMinutes(totalSec) {
   return `${hrs}h ${mins}m`
 }
 
-
 function saveTasksLocal() {
   localStorage.setItem(`winday_tasks_${currentUser.id}`, JSON.stringify(allTasks))
 }
@@ -185,7 +183,6 @@ function saveTasksLocal() {
 function saveSessionsLocal() {
   localStorage.setItem(`winday_sessions_${currentUser.id}`, JSON.stringify(focusSessions))
 }
-
 
 function updateTimerUI() {
   const selectedDate = datePickerEl.value
@@ -214,7 +211,6 @@ function updateTimerUI() {
   timerStartBtn.disabled = readOnly
 }
 
-
 timerStartBtn.addEventListener('click', () => {
   if (isPastDate(datePickerEl.value)) return
 
@@ -236,7 +232,6 @@ timerStartBtn.addEventListener('click', () => {
     timerDisplayEl.classList.add('running')
   }
 })
-
 
 timerSaveBtn.addEventListener('click', async () => {
   if (elapsedSeconds === 0 || isPastDate(datePickerEl.value)) return
@@ -267,7 +262,7 @@ timerSaveBtn.addEventListener('click', async () => {
 
   await supabase.from('focus_sessions').insert(newSession)
 })
-// ==================== 4. HOME WORKSPACE (TASKS & MOMENTUM) ====================
+
 function renderHome() {
   const selectedDate = datePickerEl.value
   const todayStr = getLocalDateString()
@@ -342,7 +337,6 @@ function renderHome() {
     })
   }
 
-  // Weekly Momentum
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   weekGridEl.innerHTML = ''
 
@@ -360,7 +354,6 @@ function renderHome() {
 
   updateTimerUI()
 }
-
 
 async function addTask() {
   if (isPastDate(datePickerEl.value)) return
@@ -391,28 +384,13 @@ async function addTask() {
   })
 }
 
-
-btnYesterday.addEventListener('click', () => {
-  datePickerEl.value = getOffsetDateString(-1)
-  renderHome()
-})
-
-btnToday.addEventListener('click', () => {
-  datePickerEl.value = getOffsetDateString(0)
-  renderHome()
-})
-
-btnTomorrow.addEventListener('click', () => {
-  datePickerEl.value = getOffsetDateString(1)
-  renderHome()
-})
-
+btnYesterday.addEventListener('click', () => { datePickerEl.value = getOffsetDateString(-1); renderHome() })
+btnToday.addEventListener('click', () => { datePickerEl.value = getOffsetDateString(0); renderHome() })
+btnTomorrow.addEventListener('click', () => { datePickerEl.value = getOffsetDateString(1); renderHome() })
 datePickerEl.addEventListener('change', renderHome)
 addTaskBtn.addEventListener('click', addTask)
-taskInput.addEventListener('keypress', (e) => {
-  if (e.key === 'Enter') addTask()
-})
-// ==================== 5. CHATS (THREAD, LONG-PRESS DELETE & SYNC) ====================
+taskInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addTask() })
+// ==================== 4. CHATS (THREAD, LONG-PRESS DELETE & SYNC) ====================
 const conversationListEl = document.getElementById('conversation-list')
 const threadBackBtn = document.getElementById('thread-back-btn')
 const peerAvatarEl = document.getElementById('peer-avatar')
@@ -426,7 +404,6 @@ const msgActionModal = document.getElementById('msg-action-modal')
 const modalMsgPreview = document.getElementById('modal-msg-preview')
 const confirmDeleteMsgBtn = document.getElementById('confirm-delete-msg-btn')
 const cancelMsgActionBtn = document.getElementById('cancel-msg-action-btn')
-
 
 async function loadConversations() {
   const { data: msgs } = await supabase
@@ -457,7 +434,6 @@ async function loadConversations() {
   renderConversationList()
 }
 
-
 function renderConversationList() {
   if (knownPeers.size === 0) return
 
@@ -477,7 +453,6 @@ function renderConversationList() {
   })
 }
 
-
 function closeChatThread(pushHistory = true) {
   activePeer = null
   chatThreadScreen.classList.add('hidden')
@@ -495,7 +470,6 @@ threadBackBtn.addEventListener('click', () => {
     closeChatThread(true)
   }
 })
-
 
 async function openChatThread(peer, pushHistory = true) {
   activePeer = peer
@@ -543,7 +517,6 @@ async function openChatThread(peer, pushHistory = true) {
   scrollToBottom()
 }
 
-
 function appendMessageBubble(msgId, text, isSent, timestamp) {
   if (msgId && renderedMessageIds.has(msgId)) return
   if (msgId) renderedMessageIds.add(msgId)
@@ -567,7 +540,6 @@ function appendMessageBubble(msgId, text, isSent, timestamp) {
   bubble.appendChild(textSpan)
   bubble.appendChild(timeSpan)
 
-  // Long-press (hold 500ms) to delete your own sent messages
   if (isSent) {
     let pressTimer = null
 
@@ -599,7 +571,6 @@ function appendMessageBubble(msgId, text, isSent, timestamp) {
   messagesFeedEl.appendChild(bubble)
 }
 
-
 function openDeleteModal(bubbleEl, text) {
   selectedMsgForAction = bubbleEl
   modalMsgPreview.textContent = text
@@ -624,11 +595,9 @@ confirmDeleteMsgBtn.addEventListener('click', async () => {
   }
 })
 
-
 function scrollToBottom() {
   messagesFeedEl.scrollTop = messagesFeedEl.scrollHeight
 }
-
 
 messageForm.addEventListener('submit', async (e) => {
   e.preventDefault()
@@ -636,7 +605,6 @@ messageForm.addEventListener('submit', async (e) => {
   if (!text || !activePeer) return
 
   messageInput.value = ''
-  const nowIso = new Date().toISOString()
 
   const { data, error } = await supabase
     .from('messages')
@@ -659,9 +627,7 @@ messageForm.addEventListener('submit', async (e) => {
   }
 })
 
-
 function startChatSync() {
-  // 1. Instant delivery via Supabase Realtime
   supabase
     .channel('v11-messages-live')
     .on(
@@ -691,7 +657,6 @@ function startChatSync() {
     )
     .subscribe()
 
-  // 2. Reliable 1.5s fallback sync
   setInterval(async () => {
     if (!currentUser) return
 
@@ -709,14 +674,12 @@ function startChatSync() {
 
       const serverIds = new Set(latest.map(m => m.id))
 
-      // Remove bubbles if peer/sender deleted them
       messagesFeedEl.querySelectorAll('.msg-bubble[data-msg-id]').forEach(el => {
         if (!serverIds.has(el.dataset.msgId)) {
           el.remove()
         }
       })
 
-      // Append any unseen messages
       latest.reverse().forEach(msg => {
         if (!renderedMessageIds.has(msg.id)) {
           appendMessageBubble(msg.id, msg.content, msg.sender_id === currentUser.id, msg.created_at)
@@ -728,319 +691,7 @@ function startChatSync() {
     }
   }, 1500)
 }
-// ==================== 6. SEARCH TAB (STUDY CIRCLE) ====================
-const circleSearchInput = document.getElementById('circle-search-input')
-const circleSearchBtn = document.getElementById('circle-search-btn')
-const circleResultsEl = document.getElementById('circle-results')
-
-
-async function searchStudyCircle() {
-  const query = circleSearchInput.value.trim().toLowerCase().replace(/^@/, '')
-  if (!query) return
-
-  circleResultsEl.innerHTML = '<p class="sub-hint">Searching...</p>'
-
-  const { data: users, error } = await supabase
-    .from('profiles')
-    .select('id, username, full_name, bio')
-    .ilike('username', `%${query}%`)
-    .limit(8)
-
-  if (error || !users || users.length === 0) {
-    circleResultsEl.innerHTML = '<p class="sub-hint">No Winday user found with that handle.</p>'
-    return
-  }
-
-  const todayStr = getLocalDateString()
-  circleResultsEl.innerHTML = ''
-
-  for (const person of users) {
-    const { data: personTasks } = await supabase
-      .from('tasks')
-      .select('completed')
-      .eq('user_id', person.id)
-      .eq('task_date', todayStr)
-
-    const total = personTasks ? personTasks.length : 0
-    const done = personTasks ? personTasks.filter(t => t.completed).length : 0
-    const percent = total === 0 ? 0 : Math.round((done / total) * 100)
-    const isSelf = person.id === currentUser.id
-
-    const card = document.createElement('div')
-    card.className = 'friend-card'
-    card.innerHTML = `
-      <div class="friend-top">
-        <span class="friend-username">@${person.username}</span>
-        <span class="friend-score">${done}/${total} today</span>
-      </div>
-      <div class="friend-bar-track">
-        <div class="friend-bar-fill" style="width: ${percent}%;"></div>
-      </div>
-      <div class="friend-footer">
-        <span class="sub-hint friend-bio"></span>
-        ${isSelf ? '' : '<button type="button" class="msg-user-btn">✈️ Message</button>'}
-      </div>
-    `
-
-    card.querySelector('.friend-bio').textContent =
-      person.bio || person.full_name || 'Building daily consistency'
-
-    if (!isSelf) {
-      card.querySelector('.msg-user-btn').addEventListener('click', () => {
-        openChatThread(person, true)
-      })
-    }
-
-    circleResultsEl.appendChild(card)
-  }
-      const fState = getFollowButtonState(person.id)
-    card.innerHTML = `
-      <div class="friend-top">
-        <span class="friend-username">@${person.username}</span>
-        <span class="friend-score">${done}/${total} today</span>
-      </div>
-      <div class="friend-bar-track">
-        <div class="friend-bar-fill" style="width: ${percent}%;"></div>
-      </div>
-      <div class="friend-footer">
-        <span class="sub-hint friend-bio-text"></span>
-        ${isSelf ? '' : `
-          <div class="friend-actions">
-            <button type="button" class="${fState.className}">${fState.label}</button>
-            <button type="button" class="msg-user-btn">✈️ Message</button>
-          </div>
-        `}
-      </div>
-    `
-
-    card.querySelector('.friend-bio-text').textContent =
-      person.bio || person.full_name || 'Building daily consistency'
-
-    if (!isSelf) {
-      const fBtn = card.querySelector('.follow-btn')
-      fBtn.addEventListener('click', () => toggleFollow(person.id, fBtn))
-      card.querySelector('.msg-user-btn').addEventListener('click', () => openChatThread(person, true))
-    }
-
-}
-
-circleSearchBtn.addEventListener('click', searchStudyCircle)
-circleSearchInput.addEventListener('keypress', (e) => {
-  if (e.key === 'Enter') searchStudyCircle()
-})
-
-
-// ==================== 7. PROFILE TAB (INSTAGRAM STYLE) ====================
-const avatarUploadEl = document.getElementById('avatar-upload')
-const profileAvatarImgEl = document.getElementById('profile-avatar-img')
-const avatarInitialEl = document.getElementById('avatar-initial')
-
-const displayNameEl = document.getElementById('display-name')
-const usernameHandleEl = document.getElementById('username-handle')
-const bioPreviewEl = document.getElementById('bio-preview')
-const joinedDateEl = document.getElementById('joined-date')
-
-const statCompletedEl = document.getElementById('stat-completed')
-const statRateEl = document.getElementById('stat-rate')
-const statDaysEl = document.getElementById('stat-days')
-
-const editFullnameEl = document.getElementById('edit-fullname')
-const editBioEl = document.getElementById('edit-bio')
-const saveProfileBtn = document.getElementById('save-profile-btn')
-const saveMsgEl = document.getElementById('save-msg')
-const logoutBtn = document.getElementById('logout-btn')
-
-
-function renderProfileAvatar(src, fallbackLetter) {
-  if (src) {
-    profileAvatarImgEl.src = src
-    profileAvatarImgEl.classList.remove('hidden')
-    avatarInitialEl.classList.add('hidden')
-  } else {
-    avatarInitialEl.textContent = fallbackLetter
-    profileAvatarImgEl.classList.add('hidden')
-    avatarInitialEl.classList.remove('hidden')
-  }
-}
-
-
-function updateProfileStats() {
-  const totalTasks = allTasks.length
-  const completedTasks = allTasks.filter(t => t.completed).length
-  const rate = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100)
-  const activeDays = new Set(allTasks.filter(t => t.completed).map(t => t.task_date)).size
-
-  statCompletedEl.textContent = completedTasks
-  statRateEl.textContent = `${rate}%`
-  statDaysEl.textContent = activeDays
-}
-
-
-avatarUploadEl.addEventListener('change', (e) => {
-  const file = e.target.files[0]
-  if (!file) return
-
-  saveMsgEl.textContent = 'Uploading photo...'
-
-  const reader = new FileReader()
-  reader.onload = (event) => {
-    const img = new Image()
-    img.onload = async () => {
-      const canvas = document.createElement('canvas')
-      const size = 200
-      canvas.width = size
-      canvas.height = size
-      const ctx = canvas.getContext('2d')
-
-      const minSide = Math.min(img.width, img.height)
-      const sx = (img.width - minSide) / 2
-      const sy = (img.height - minSide) / 2
-      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size)
-
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
-
-      localStorage.setItem(`winday_avatar_${currentUser.id}`, dataUrl)
-      renderProfileAvatar(dataUrl, '')
-
-      const { error } = await supabase.auth.updateUser({
-        data: { avatar_url: dataUrl }
-      })
-
-      saveMsgEl.textContent = error
-        ? 'Saved locally, cloud sync failed.'
-        : 'Profile photo updated! ✨'
-
-      setTimeout(() => (saveMsgEl.textContent = ''), 2500)
-    }
-    img.src = event.target.result
-  }
-  reader.readAsDataURL(file)
-})
-
-
-saveProfileBtn.addEventListener('click', async () => {
-  const newName = editFullnameEl.value.trim()
-  const newBio = editBioEl.value.trim()
-
-  saveMsgEl.textContent = 'Saving...'
-
-  const { error } = await supabase.auth.updateUser({
-    data: { full_name: newName, bio: newBio }
-  })
-
-  await supabase
-    .from('profiles')
-    .update({ full_name: newName, bio: newBio })
-    .eq('id', currentUser.id)
-
-  if (error) {
-    saveMsgEl.textContent = error.message
-  } else {
-    displayNameEl.textContent = newName || usernameHandleEl.textContent
-    bioPreviewEl.textContent = newBio || 'Building daily consistency'
-    saveMsgEl.textContent = 'Saved! ✨'
-    setTimeout(() => (saveMsgEl.textContent = ''), 2500)
-  }
-})
-
-
-logoutBtn.addEventListener('click', async () => {
-  await supabase.auth.signOut()
-  window.location.href = '../Account/Login/login.html'
-})
-
-
-// ==================== 8. APP INITIALIZATION ====================
-async function initApp() {
-  const { data: { session } } = await supabase.auth.getSession()
-
-  if (!session) {
-    window.location.href = '../Account/Login/login.html'
-    return
-  }
-
-  currentUser = session.user
-  const username = currentUser.user_metadata?.username || currentUser.email.split('@')[0]
-  const fullName = currentUser.user_metadata?.full_name || username
-  const bio = currentUser.user_metadata?.bio || ''
-
-  // Set initial history state so Back button works cleanly
-  history.replaceState({ tab: 'home', peerId: null }, '', '#home')
-
-  // Greeting & Date
-  greetingEl.textContent = `${getTimeGreeting()}, @${username}!`
-  todayDateEl.textContent = new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric'
-  })
-
-  // Profile Identity
-  const cloudAvatar = currentUser.user_metadata?.avatar_url
-  const localAvatar = localStorage.getItem(`winday_avatar_${currentUser.id}`)
-  const savedAvatar = cloudAvatar || localAvatar
-
-  if (cloudAvatar) {
-    localStorage.setItem(`winday_avatar_${currentUser.id}`, cloudAvatar)
-  }
-
-  renderProfileAvatar(savedAvatar, username.charAt(0).toUpperCase())
-  displayNameEl.textContent = fullName
-  usernameHandleEl.textContent = `@${username}`
-  bioPreviewEl.textContent = bio || 'Building daily consistency'
-  editFullnameEl.value = fullName
-  editBioEl.value = bio
-
-  const joined = new Date(currentUser.created_at).toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric'
-  })
-  joinedDateEl.textContent = `Member since ${joined}`
-
-  // Load Local Cache First
-  datePickerEl.value = getLocalDateString()
-  allTasks = JSON.parse(localStorage.getItem(`winday_tasks_${currentUser.id}`) || '[]')
-  focusSessions = JSON.parse(localStorage.getItem(`winday_sessions_${currentUser.id}`) || '[]')
-
-  renderHome()
-  updateProfileStats()
-
-  // Sync Tasks & Sessions from Supabase
-  const { data: cloudTasks } = await supabase
-    .from('tasks')
-    .select('*')
-    .eq('user_id', currentUser.id)
-    .order('created_at', { ascending: true })
-
-  if (cloudTasks && cloudTasks.length > 0) {
-    allTasks = cloudTasks
-    saveTasksLocal()
-    renderHome()
-    updateProfileStats()
-  }
-
-  const { data: cloudSessions } = await supabase
-    .from('focus_sessions')
-    .select('*')
-    .eq('user_id', currentUser.id)
-
-  if (cloudSessions && cloudSessions.length > 0) {
-    focusSessions = cloudSessions
-    saveSessionsLocal()
-    updateTimerUI()
-  }
-
-  // Start Chats & Real-Time Sync
-  await loadConversations()
-  startChatSync()
-}
-
-initApp()
-
-// ==================== FOLLOW / FOLLOW BACK SYSTEM ====================
-let followingIds = new Set() // Users I follow
-let followerIds = new Set()  // Users who follow me
-
+// ==================== 5. FOLLOW / FOLLOW BACK SYSTEM ====================
 const statFollowersEl = document.getElementById('stat-followers')
 const statFollowingEl = document.getElementById('stat-following')
 const openFollowersBtn = document.getElementById('open-followers-btn')
@@ -1118,11 +769,13 @@ async function openFollowModal(type) {
       </div>
       <button type="button" class="${state.className}">${state.label}</button>
     `
+
     const fBtn = li.querySelector('button')
     fBtn.addEventListener('click', (e) => {
       e.stopPropagation()
       toggleFollow(person.id, fBtn)
     })
+
     followModalList.appendChild(li)
   })
 }
@@ -1130,3 +783,262 @@ async function openFollowModal(type) {
 if (openFollowersBtn) openFollowersBtn.addEventListener('click', () => openFollowModal('followers'))
 if (openFollowingBtn) openFollowingBtn.addEventListener('click', () => openFollowModal('following'))
 if (closeFollowModalBtn) closeFollowModalBtn.addEventListener('click', () => followListModal.classList.add('hidden'))
+
+// ==================== 6. SEARCH TAB (STUDY CIRCLE) ====================
+const circleSearchInput = document.getElementById('circle-search-input')
+const circleSearchBtn = document.getElementById('circle-search-btn')
+const circleResultsEl = document.getElementById('circle-results')
+
+async function searchStudyCircle() {
+  const query = circleSearchInput.value.trim().toLowerCase().replace(/^@/, '')
+  if (!query) return
+
+  circleResultsEl.innerHTML = '<p class="sub-hint">Searching...</p>'
+
+  const { data: users, error } = await supabase
+    .from('profiles')
+    .select('id, username, full_name, bio')
+    .ilike('username', `%${query}%`)
+    .limit(8)
+
+  if (error || !users || users.length === 0) {
+    circleResultsEl.innerHTML = '<p class="sub-hint">No Winday user found with that username.</p>'
+    return
+  }
+
+  const todayStr = getLocalDateString()
+  circleResultsEl.innerHTML = ''
+
+  for (const person of users) {
+    const { data: personTasks } = await supabase
+      .from('tasks')
+      .select('completed')
+      .eq('user_id', person.id)
+      .eq('task_date', todayStr)
+
+    const total = personTasks ? personTasks.length : 0
+    const done = personTasks ? personTasks.filter(t => t.completed).length : 0
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100)
+    const isSelf = person.id === currentUser.id
+    const fState = getFollowButtonState(person.id)
+
+    const card = document.createElement('div')
+    card.className = 'friend-card'
+    card.innerHTML = `
+      <div class="friend-top">
+        <span class="friend-username">@${person.username}</span>
+        <span class="friend-score">${done}/${total} today</span>
+      </div>
+      <div class="friend-bar-track">
+        <div class="friend-bar-fill" style="width: ${percent}%;"></div>
+      </div>
+      <div class="friend-footer">
+        <span class="sub-hint friend-bio-text"></span>
+        ${isSelf ? '' : `
+          <div class="friend-actions">
+            <button type="button" class="${fState.className}">${fState.label}</button>
+            <button type="button" class="msg-user-btn">✈️ Message</button>
+          </div>
+        `}
+      </div>
+    `
+
+    card.querySelector('.friend-bio-text').textContent =
+      person.bio || person.full_name || 'Building daily consistency'
+
+    if (!isSelf) {
+      const fBtn = card.querySelector('.follow-btn')
+      fBtn.addEventListener('click', () => toggleFollow(person.id, fBtn))
+      card.querySelector('.msg-user-btn').addEventListener('click', () => openChatThread(person, true))
+    }
+
+    circleResultsEl.appendChild(card)
+  }
+}
+
+circleSearchBtn.addEventListener('click', searchStudyCircle)
+circleSearchInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') searchStudyCircle()
+})
+// ==================== 7. PROFILE TAB (INSTAGRAM STYLE) ====================
+const avatarUploadEl = document.getElementById('avatar-upload')
+const profileAvatarImgEl = document.getElementById('profile-avatar-img')
+const avatarInitialEl = document.getElementById('avatar-initial')
+
+const displayNameEl = document.getElementById('display-name')
+const usernameHandleEl = document.getElementById('username-handle')
+const bioPreviewEl = document.getElementById('bio-preview')
+const joinedDateEl = document.getElementById('joined-date')
+
+const statCompletedEl = document.getElementById('stat-completed')
+const editFullnameEl = document.getElementById('edit-fullname')
+const editBioEl = document.getElementById('edit-bio')
+const saveProfileBtn = document.getElementById('save-profile-btn')
+const saveMsgEl = document.getElementById('save-msg')
+const logoutBtn = document.getElementById('logout-btn')
+
+function renderProfileAvatar(src, fallbackLetter) {
+  if (src) {
+    profileAvatarImgEl.src = src
+    profileAvatarImgEl.classList.remove('hidden')
+    avatarInitialEl.classList.add('hidden')
+  } else {
+    avatarInitialEl.textContent = fallbackLetter
+    profileAvatarImgEl.classList.add('hidden')
+    avatarInitialEl.classList.remove('hidden')
+  }
+}
+
+function updateProfileStats() {
+  const completedTasks = allTasks.filter(t => t.completed).length
+  if (statCompletedEl) statCompletedEl.textContent = completedTasks
+}
+
+avatarUploadEl.addEventListener('change', (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+
+  saveMsgEl.textContent = 'Uploading photo...'
+
+  const reader = new FileReader()
+  reader.onload = (event) => {
+    const img = new Image()
+    img.onload = async () => {
+      const canvas = document.createElement('canvas')
+      const size = 200
+      canvas.width = size
+      canvas.height = size
+      const ctx = canvas.getContext('2d')
+
+      const minSide = Math.min(img.width, img.height)
+      const sx = (img.width - minSide) / 2
+      const sy = (img.height - minSide) / 2
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size)
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
+
+      localStorage.setItem(`winday_avatar_${currentUser.id}`, dataUrl)
+      renderProfileAvatar(dataUrl, '')
+
+      const { error } = await supabase.auth.updateUser({
+        data: { avatar_url: dataUrl }
+      })
+
+      saveMsgEl.textContent = error ? 'Saved locally, cloud sync failed.' : 'Photo updated! ✨'
+      setTimeout(() => (saveMsgEl.textContent = ''), 2500)
+    }
+    img.src = event.target.result
+  }
+  reader.readAsDataURL(file)
+})
+
+saveProfileBtn.addEventListener('click', async () => {
+  const newName = editFullnameEl.value.trim()
+  const newBio = editBioEl.value.trim()
+
+  saveMsgEl.textContent = 'Saving...'
+
+  const { error } = await supabase.auth.updateUser({
+    data: {
+      full_name: newName,
+      bio: newBio
+    }
+  })
+
+  await supabase
+    .from('profiles')
+    .update({ full_name: newName, bio: newBio })
+    .eq('id', currentUser.id)
+
+  if (error) {
+    saveMsgEl.textContent = error.message
+  } else {
+    displayNameEl.textContent = newName || usernameHandleEl.textContent
+    bioPreviewEl.textContent = newBio || 'Building daily consistency'
+    saveMsgEl.textContent = 'Profile saved! ✨'
+    setTimeout(() => (saveMsgEl.textContent = ''), 2500)
+  }
+})
+
+logoutBtn.addEventListener('click', async () => {
+  await supabase.auth.signOut()
+  window.location.href = '../Account/Login/login.html'
+})
+
+// ==================== 8. INITIALIZATION ====================
+async function initApp() {
+  const { data: { session } } = await supabase.auth.getSession()
+
+  if (!session) {
+    window.location.href = '../Account/Login/login.html'
+    return
+  }
+
+  currentUser = session.user
+  const username = currentUser.user_metadata?.username || currentUser.email.split('@')[0]
+  const fullName = currentUser.user_metadata?.full_name || username
+  const bio = currentUser.user_metadata?.bio || ''
+
+  history.replaceState({ tab: 'home', peerId: null }, '', '#home')
+
+  greetingEl.textContent = `${getTimeGreeting()}, @${username}!`
+  todayDateEl.textContent = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric'
+  })
+
+  const cloudAvatar = currentUser.user_metadata?.avatar_url
+  const localAvatar = localStorage.getItem(`winday_avatar_${currentUser.id}`)
+  const savedAvatar = cloudAvatar || localAvatar
+  if (cloudAvatar) localStorage.setItem(`winday_avatar_${currentUser.id}`, cloudAvatar)
+
+  renderProfileAvatar(savedAvatar, username.charAt(0).toUpperCase())
+  displayNameEl.textContent = fullName
+  usernameHandleEl.textContent = `@${username}`
+  bioPreviewEl.textContent = bio || 'Building daily consistency'
+  editFullnameEl.value = fullName
+  editBioEl.value = bio
+
+  const joined = new Date(currentUser.created_at).toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric'
+  })
+  joinedDateEl.textContent = `Member since ${joined}`
+
+  datePickerEl.value = getLocalDateString()
+  allTasks = JSON.parse(localStorage.getItem(`winday_tasks_${currentUser.id}`) || '[]')
+  focusSessions = JSON.parse(localStorage.getItem(`winday_sessions_${currentUser.id}`) || '[]')
+  renderHome()
+  updateProfileStats()
+
+  const { data: cloudTasks } = await supabase
+    .from('tasks')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending: true })
+
+  if (cloudTasks && cloudTasks.length > 0) {
+    allTasks = cloudTasks
+    saveTasksLocal()
+    renderHome()
+    updateProfileStats()
+  }
+
+  const { data: cloudSessions } = await supabase
+    .from('focus_sessions')
+    .select('*')
+    .eq('user_id', currentUser.id)
+
+  if (cloudSessions && cloudSessions.length > 0) {
+    focusSessions = cloudSessions
+    saveSessionsLocal()
+    updateTimerUI()
+  }
+
+  await loadFollowRelations()
+  await loadConversations()
+  startChatSync()
+}
+
+initApp()

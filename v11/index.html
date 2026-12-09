@@ -173,24 +173,9 @@
         </section>
         <!-- ==================== 4. PROFILE TAB (INSTAGRAM STYLE) ==================== -->
         <section id="view-profile" class="tab-view">
-                                    <div class="ig-stats">
-                            <div class="ig-stat">
-                                <strong id="stat-completed">0</strong>
-                                <span>Tasks</span>
-                            </div>
-                            <div class="ig-stat clickable-stat" id="open-followers-btn">
-                                <strong id="stat-followers">0</strong>
-                                <span>Followers</span>
-                            </div>
-                            <div class="ig-stat clickable-stat" id="open-following-btn">
-                                <strong id="stat-following">0</strong>
-                                <span>Following</span>
-                            </div>
-                        </div>
-
             <div class="narrow-container">
                 <div class="card ig-profile-card">
-                    <!-- Top Row: Avatar + 3 Stats -->
+                    <!-- Top Row: Avatar + 3 Stats (Tasks, Followers, Following) -->
                     <div class="ig-top-row">
                         <label for="avatar-upload" class="ig-avatar-wrapper" title="Change profile photo">
                             <img id="profile-avatar-img" src="" alt="Avatar" class="hidden">
@@ -202,15 +187,15 @@
                         <div class="ig-stats">
                             <div class="ig-stat">
                                 <strong id="stat-completed">0</strong>
-                                <span>Completed</span>
+                                <span>Tasks</span>
                             </div>
-                            <div class="ig-stat">
-                                <strong id="stat-rate">0%</strong>
-                                <span>Rate</span>
+                            <div class="ig-stat clickable-stat" id="open-followers-btn">
+                                <strong id="stat-followers">0</strong>
+                                <span>Followers</span>
                             </div>
-                            <div class="ig-stat">
-                                <strong id="stat-days">0</strong>
-                                <span>Active Days</span>
+                            <div class="ig-stat clickable-stat" id="open-following-btn">
+                                <strong id="stat-following">0</strong>
+                                <span>Following</span>
                             </div>
                         </div>
                     </div>
@@ -251,7 +236,8 @@
             <button type="button" id="cancel-msg-action-btn" class="modal-btn">Cancel</button>
         </div>
     </div>
-        <!-- Followers / Following List Modal -->
+
+    <!-- Followers / Following List Modal -->
     <div id="follow-list-modal" class="modal-backdrop hidden">
         <div class="modal-sheet">
             <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -261,7 +247,6 @@
             <ul id="follow-modal-list" class="conversation-list" style="max-height: 280px;"></ul>
         </div>
     </div>
-
 
     <!-- Bottom Navigation Bar (4 Icons) -->
     <nav class="bottom-nav" aria-label="Main Navigation">
