@@ -218,18 +218,20 @@ messageForm.addEventListener('submit', async (e) => {
 
 // 4. REALTIME + 3-SECOND FALLBACK SYNC
 function subscribeToIncomingMessages() {
+  // 1. Instant delivery via Supabase Realtime
   supabase
-    .channel('winday-chat-realtime')
+    .channel('public:messages')
     .on(
       'postgres_changes',
       {
         event: 'INSERT',
         schema: 'public',
-        table: 'messages',
-        filter: `receiver_id=eq.${currentUser.id}`
+        table: 'messages'
       },
       (payload) => {
         const newMsg = payload.new
+        if (newMsg.receiver_id !== currentUser.id) return
+
         if (activePeer && newMsg.sender_id === activePeer.id) {
           appendMessageBubble(newMsg.id, newMsg.content, false, newMsg.created_at)
           scrollToBottom()
@@ -240,9 +242,10 @@ function subscribeToIncomingMessages() {
     )
     .subscribe()
 
-  // Fallback check every 3 seconds in case mobile pauses WebSockets
+  // 2. Fast 1.5-second live sync fallback (guarantees zero manual refreshing)
   setInterval(async () => {
-    if (!activePeer) return
+    if (!activePeer || document.hidden) return
+
     const { data: latest } = await supabase
       .from('messages')
       .select('*')
@@ -259,7 +262,7 @@ function subscribeToIncomingMessages() {
         scrollToBottom()
       }
     })
-  }, 3000)
+  }, 1500)
 }
 
 // 5. EVENTS & INIT
