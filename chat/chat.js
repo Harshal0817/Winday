@@ -18,124 +18,11 @@ const messageForm = document.getElementById('message-form')
 const messageInput = document.getElementById('message-input')
 
 let currentUser = null
-let myPrivateKey = null
 let activePeer = null
-let activeSharedKey = null
 let knownPeers = new Map() // userId -> profile object
 
 // ==========================================
-// 1. END-TO-END ENCRYPTION (Web Crypto API)
-// ==========================================
-
-function arrayBufferToBase64(buffer) {
-  const bytes = new Uint8Array(buffer)
-  let binary = ''
-  for (let i = 0; i < bytes.byteLength; i++) {
-    binary += String.fromCharCode(bytes[i])
-  }
-  return btoa(binary)
-}
-
-function base64ToArrayBuffer(base64) {
-  const binary = atob(base64)
-  const bytes = new Uint8Array(binary.length)
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i)
-  }
-  return bytes.buffer
-}
-
-async function initUserEncryptionKeys(userId) {
-  const storageKey = `winday_e2ee_priv_${userId}`
-  const savedPrivJwk = localStorage.getItem(storageKey)
-
-  if (savedPrivJwk) {
-    myPrivateKey = await window.crypto.subtle.importKey(
-      'jwk',
-      JSON.parse(savedPrivJwk),
-      { name: 'ECDH', namedCurve: 'P-256' },
-      true,
-      ['deriveKey']
-    )
-    return
-  }
-
-  // Generate fresh ECDH P-256 key pair on this device
-  const keyPair = await window.crypto.subtle.generateKey(
-    { name: 'ECDH', namedCurve: 'P-256' },
-    true,
-    ['deriveKey']
-  )
-
-  myPrivateKey = keyPair.privateKey
-  const exportedPriv = await window.crypto.subtle.exportKey('jwk', keyPair.privateKey)
-  const exportedPub = await window.crypto.subtle.exportKey('jwk', keyPair.publicKey)
-
-  // Save Private Key ONLY in local browser storage
-  localStorage.setItem(storageKey, JSON.stringify(exportedPriv))
-
-  // Publish Public Key to Supabase so peers can derive a shared secret
-  await supabase.from('user_keys').upsert({
-    user_id: userId,
-    public_key: exportedPub,
-    updated_at: new Date().toISOString()
-  })
-}
-
-async function deriveSharedAESKey(peerPublicKeyJwk) {
-  const peerPublicKey = await window.crypto.subtle.importKey(
-    'jwk',
-    peerPublicKeyJwk,
-    { name: 'ECDH', namedCurve: 'P-256' },
-    false,
-    []
-  )
-
-  return await window.crypto.subtle.deriveKey(
-    { name: 'ECDH', public: peerPublicKey },
-    myPrivateKey,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt']
-  )
-}
-
-async function encryptMessage(plainText, sharedKey) {
-  // TextEncoder handles all UTF-8 characters including emojis seamlessly
-  const encodedText = new TextEncoder().encode(plainText)
-  const iv = window.crypto.getRandomValues(new Uint8Array(12))
-
-  const encryptedBuffer = await window.crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv },
-    sharedKey,
-    encodedText
-  )
-
-  return {
-    ciphertext: arrayBufferToBase64(encryptedBuffer),
-    iv: arrayBufferToBase64(iv)
-  }
-}
-
-async function decryptMessage(ciphertextB64, ivB64, sharedKey) {
-  try {
-    const cipherBuffer = base64ToArrayBuffer(ciphertextB64)
-    const ivBuffer = base64ToArrayBuffer(ivB64)
-
-    const decryptedBuffer = await window.crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: new Uint8Array(ivBuffer) },
-      sharedKey,
-      cipherBuffer
-    )
-
-    return new TextDecoder().decode(decryptedBuffer)
-  } catch (err) {
-    return '🔒 [Encrypted with a different device key]'
-  }
-}
-
-// ==========================================
-// 2. USER SEARCH & CONVERSATION LIST
+// 1. USER SEARCH & CONVERSATION LIST
 // ==========================================
 
 async function searchUsers() {
@@ -221,15 +108,16 @@ function renderConversationSidebar() {
       <div class="row-avatar">${peer.username[0].toUpperCase()}</div>
       <div class="row-details">
         <div class="row-username">@${peer.username}</div>
-        <div class="row-sub">🔒 End-to-end encrypted</div>
+        <div class="row-sub">${peer.full_name || 'Direct Message'}</div>
       </div>
     `
     li.addEventListener('click', () => openChatWithUser(peer))
     conversationListEl.appendChild(li)
   })
 }
+
 // ==========================================
-// 3. CHAT WINDOW, MESSAGING & REALTIME
+// 2. CHAT WINDOW, MESSAGING & REALTIME
 // ==========================================
 
 async function openChatWithUser(peer) {
@@ -243,33 +131,10 @@ async function openChatWithUser(peer) {
 
   peerAvatarEl.textContent = peer.username[0].toUpperCase()
   peerUsernameEl.textContent = `@${peer.username}`
-  messagesFeedEl.innerHTML = '<div class="empty-list-msg">Decrypting messages...</div>'
+  peerStatusEl.textContent = peer.full_name || 'Winday Member'
+  messagesFeedEl.innerHTML = '<div class="empty-list-msg">Loading messages...</div>'
 
-  // Fetch peer's public key
-  const { data: keyData, error } = await supabase
-    .from('user_keys')
-    .select('public_key')
-    .eq('user_id', peer.id)
-    .single()
-
-  if (error || !keyData) {
-    activeSharedKey = null
-    peerStatusEl.textContent = '⚠️ Waiting for user to open Chat once to generate keys'
-    messagesFeedEl.innerHTML = `
-      <div class="empty-list-msg">
-        <strong>@${peer.username}</strong> hasn't activated encrypted chat yet. Ask them to open the Chats tab once so their encryption keys are created!
-      </div>
-    `
-    messageInput.disabled = true
-    return
-  }
-
-  messageInput.disabled = false
-  peerStatusEl.textContent = '🔒 End-to-End Encrypted'
-  activeSharedKey = await deriveSharedAESKey(keyData.public_key)
-
-  // Fetch conversation history
-  const { data: messages } = await supabase
+  const { data: messages, error } = await supabase
     .from('messages')
     .select('*')
     .or(
@@ -278,15 +143,14 @@ async function openChatWithUser(peer) {
     .order('created_at', { ascending: true })
 
   messagesFeedEl.innerHTML = ''
-  if (!messages || messages.length === 0) {
+  if (error || !messages || messages.length === 0) {
     messagesFeedEl.innerHTML = '<div class="empty-list-msg">No messages yet. Say hello! 👋</div>'
     return
   }
 
-  for (const msg of messages) {
-    const plainText = await decryptMessage(msg.ciphertext, msg.iv, activeSharedKey)
-    appendMessageBubble(plainText, msg.sender_id === currentUser.id, msg.created_at)
-  }
+  messages.forEach(msg => {
+    appendMessageBubble(msg.content, msg.sender_id === currentUser.id, msg.created_at)
+  })
 
   scrollToBottom()
 }
@@ -301,7 +165,7 @@ function appendMessageBubble(text, isSent, timestamp) {
   const timeStr = new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
   const textNode = document.createElement('span')
-  textNode.textContent = text // Safe from XSS while preserving all emojis & symbols
+  textNode.textContent = text // Safely renders all characters, symbols & emojis
 
   const timeNode = document.createElement('span')
   timeNode.className = 'msg-time'
@@ -319,12 +183,9 @@ function scrollToBottom() {
 messageForm.addEventListener('submit', async (e) => {
   e.preventDefault()
   const text = messageInput.value.trim()
-  if (!text || !activePeer || !activeSharedKey) return
+  if (!text || !activePeer) return
 
   messageInput.value = ''
-
-  // Encrypt locally before sending to Supabase
-  const { ciphertext, iv } = await encryptMessage(text, activeSharedKey)
   const nowIso = new Date().toISOString()
 
   // Optimistic UI render
@@ -334,14 +195,13 @@ messageForm.addEventListener('submit', async (e) => {
   await supabase.from('messages').insert({
     sender_id: currentUser.id,
     receiver_id: activePeer.id,
-    ciphertext,
-    iv
+    content: text
   })
 })
 
 function subscribeToIncomingMessages() {
   supabase
-    .channel('winday-e2ee-chat')
+    .channel('winday-chat-realtime')
     .on(
       'postgres_changes',
       {
@@ -350,16 +210,13 @@ function subscribeToIncomingMessages() {
         table: 'messages',
         filter: `receiver_id=eq.${currentUser.id}`
       },
-      async (payload) => {
+      (payload) => {
         const newMsg = payload.new
 
-        // If message is from currently open chat, decrypt and display immediately
-        if (activePeer && newMsg.sender_id === activePeer.id && activeSharedKey) {
-          const plainText = await decryptMessage(newMsg.ciphertext, newMsg.iv, activeSharedKey)
-          appendMessageBubble(plainText, false, newMsg.created_at)
+        if (activePeer && newMsg.sender_id === activePeer.id) {
+          appendMessageBubble(newMsg.content, false, newMsg.created_at)
           scrollToBottom()
         } else {
-          // Otherwise refresh sidebar so new sender appears
           loadRecentConversations()
         }
       }
@@ -368,7 +225,7 @@ function subscribeToIncomingMessages() {
 }
 
 // ==========================================
-// 4. INITIALIZATION & EVENTS
+// 3. INITIALIZATION & EVENTS
 // ==========================================
 
 userSearchBtn.addEventListener('click', searchUsers)
@@ -388,7 +245,6 @@ async function init() {
   }
 
   currentUser = session.user
-  await initUserEncryptionKeys(currentUser.id)
   await loadRecentConversations()
   subscribeToIncomingMessages()
 
@@ -409,5 +265,4 @@ async function init() {
 }
 
 init()
-
 
