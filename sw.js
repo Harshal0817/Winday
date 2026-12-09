@@ -1,4 +1,4 @@
-const CACHE_NAME = 'winday-v9';
+const CACHE_NAME = 'winday-v10';
 const CORE_ASSETS = [
   '/Main/index.html',
   '/Main/style.css',
